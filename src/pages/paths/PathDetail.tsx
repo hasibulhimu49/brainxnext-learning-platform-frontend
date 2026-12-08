@@ -1,79 +1,74 @@
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { lazy, Suspense, useCallback, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { API_ERROR_CODES, isApiError } from "@/api/envelope";
 import HeroBand from "@/components/common/HeroBand";
 import Icon from "@/components/common/Icon";
-import { QueryStatus } from "@/components/common/QueryStatus";
-import { usePathSteps, type PathStepView, type StepStatus } from "@/hooks/usePathSteps";
+import { LoadingState, QueryStatus } from "@/components/common/QueryStatus";
+import NodeDrawer from "@/components/roadmap/NodeDrawer";
+import RoadmapLegend from "@/components/roadmap/RoadmapLegend";
+import RoadmapList from "@/components/roadmap/RoadmapList";
+import { usePathSteps } from "@/hooks/usePathSteps";
+import { useRoadmap } from "@/hooks/useRoadmap";
 import usePageTitle from "@/hooks/usePageTitle";
-import { courseCover, formatTaka, plural } from "@/lib/utils";
+import { cn, formatTaka, plural } from "@/lib/utils";
 import { useIsPro } from "@/queries/account";
 import { usePath } from "@/queries/paths";
 import { useShopStore } from "@/stores/shopStore";
 import type { LearningPath } from "@/types/path";
 
-const STATUS: Record<StepStatus, { label: string; cls: string }> = {
-  completed: { label: "Completed", cls: "bg-success/12 text-success" },
-  in_progress: { label: "In progress", cls: "bg-chip text-brand" },
-  owned: { label: "Enrolled", cls: "bg-chip text-brand" },
-  not_started: { label: "Not started", cls: "bg-surface2 text-soft" },
-};
+// the graph library is only downloaded when the tree view is shown
+const RoadmapCanvas = lazy(() => import("@/components/roadmap/RoadmapCanvas"));
 
-const StepRow = ({ step, index, last }: { step: PathStepView; index: number; last: boolean }) => {
-  const { course, status, pct, why } = step;
-  const action = status === "completed" ? "Review" : status === "not_started" ? (course.free ? "Start free" : "View course") : "Continue";
-  const to = status === "not_started" ? (course.free ? `/learn/${course.id}` : `/courses/${course.id}`) : `/learn/${course.id}`;
-  return (
-    <li className="relative flex gap-4 pb-6 last:pb-0">
-      {!last && <span className="absolute top-10 bottom-0 left-4.75 w-0.5 bg-line" aria-hidden="true" />}
-      <span
-        className={`relative z-1 flex h-10 w-10 flex-none items-center justify-center rounded-full font-display text-[15px] font-extrabold ${status === "completed" ? "bg-success text-white" : "bg-grad-brand text-white"}`}
+type View = "tree" | "list";
+
+/** Phones start on the list: a large graph is hard to use on a small screen. */
+const initialView = (): View =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 639px)").matches
+    ? "list"
+    : "tree";
+
+const ViewToggle = ({ view, onChange }: { view: View; onChange: (v: View) => void }) => (
+  <div role="group" aria-label="Roadmap view" className="flex rounded-full border border-line bg-surface p-1">
+    {(
+      [
+        ["tree", "account_tree", "Tree"],
+        ["list", "list", "List"],
+      ] as const
+    ).map(([v, icon, label]) => (
+      <button
+        key={v}
+        type="button"
+        aria-pressed={view === v}
+        onClick={() => onChange(v)}
+        className={cn(
+          "flex items-center gap-1.5 rounded-full border-0 px-3.5 py-1.75 text-[13px] font-extrabold transition-colors",
+          view === v ? "bg-brand text-white" : "bg-transparent text-muted hover:text-ink"
+        )}
       >
-        {status === "completed" ? <Icon name="check" size={20} /> : index + 1}
-      </span>
-      <div className="card flex min-w-0 flex-1 flex-col gap-3 p-4.5 sm:flex-row sm:items-center">
-        <Link
-          to={`/courses/${course.id}`}
-          className="flex aspect-video w-full flex-none items-center justify-center overflow-hidden rounded-xl sm:w-36"
-          style={{ background: courseCover(course) }}
-          aria-label={course.title}
-        >
-          {!course.img && <Icon name={course.icon} size={26} className="text-white/90" />}
-        </Link>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="flex flex-wrap items-center gap-2">
-            <span className={`pill ${STATUS[status].cls}`}>{STATUS[status].label}</span>
-            <span className={`text-[12.5px] font-extrabold ${course.free ? "text-success" : "text-ink"}`}>
-              {course.free ? "Free" : formatTaka(course.price)}
-            </span>
-          </span>
-          <Link to={`/courses/${course.id}`} className="font-display text-[16px] leading-tight font-bold text-ink hover:text-brand">
-            {course.title}
-          </Link>
-          <span className="text-[12.5px] leading-normal font-medium text-muted">{why}</span>
-          <span className="text-[12px] font-bold text-soft">
-            {course.level} · {course.lessons} lessons · {course.hours}
-          </span>
-          {status === "in_progress" && (
-            <span className="mt-0.5 flex items-center gap-2">
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-chip" aria-hidden="true">
-                <span className="block h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
-              </span>
-              <span className="text-[11.5px] font-extrabold text-brand">{pct}%</span>
-            </span>
-          )}
-        </div>
-        <Link to={to} className={`btn flex-none px-4.5 py-2.75 text-[13px] ${status === "not_started" ? "btn-outline" : "btn-primary"}`}>
-          {action}
-        </Link>
-      </div>
-    </li>
-  );
-};
+        <Icon name={icon} size={17} />
+        {label}
+      </button>
+    ))}
+  </div>
+);
 
 const PathView = ({ path }: { path: LearningPath }) => {
   const navigate = useNavigate();
   const { steps, done, next, toBuy, totalHours, freeCount } = usePathSteps(path);
+  const roadmap = useRoadmap(path);
+  const [view, setView] = useState<View>(initialView);
+  // the open topic lives in the URL (?node=…), so it can be linked and Back closes it
+  const [params, setParams] = useSearchParams();
+  const openId = params.get("node");
+  const openNode = path.nodes.find((n) => n.id === openId) ?? null;
+  // opening pushes one history entry (moving between topics replaces it); closing goes back over it
+  const opened = (useLocation().state as { drawer?: boolean } | null)?.drawer === true;
+  const open = useCallback((id: string) => setParams({ node: id }, { replace: !!openId, state: { drawer: true } }), [setParams, openId]);
+  const close = useCallback(() => {
+    if (opened) void navigate(-1);
+    else setParams({}, { replace: true });
+  }, [opened, navigate, setParams]);
   const isPro = useIsPro() === true;
   const addToCart = useShopStore((s) => s.addToCart);
   const toBuyTotal = toBuy.reduce((sum, c) => sum + c.price, 0);
@@ -96,6 +91,7 @@ const PathView = ({ path }: { path: LearningPath }) => {
         <h1 className="m-0 font-display text-[clamp(30px,4.4vw,46px)] font-extrabold tracking-[-0.02em] text-white">{path.title}</h1>
         <p className="m-0 text-[15.5px] leading-relaxed text-[#C9DAEC]">{path.description}</p>
         <span className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] font-bold text-[#C9DAEC]">
+          <span>{plural(roadmap.total, "topic")}</span>
           <span>{plural(steps.length, "course")}</span>
           <span>~{totalHours} hours</span>
           <span>{freeCount} free</span>
@@ -109,11 +105,23 @@ const PathView = ({ path }: { path: LearningPath }) => {
               <Icon name="arrow_back" size={16} />
               All roadmaps
             </Link>
-            <ol className="m-0 list-none p-0">
-              {steps.map((s, i) => (
-                <StepRow key={s.course.id} step={s} index={i} last={i === steps.length - 1} />
-              ))}
-            </ol>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="m-0 font-display text-xl font-extrabold text-ink">The roadmap</h2>
+              <ViewToggle view={view} onChange={setView} />
+            </div>
+            {view === "tree" ? (
+              <Suspense fallback={<LoadingState className="h-[560px] rounded-3xl border border-line max-sm:h-[460px]" />}>
+                <RoadmapCanvas path={path} states={roadmap.states} checklists={roadmap.checklists} onOpen={open} />
+              </Suspense>
+            ) : (
+              <RoadmapList path={path} states={roadmap.states} checklists={roadmap.checklists} onOpen={open} />
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <RoadmapLegend />
+              {view === "tree" && (
+                <span className="text-[12px] font-semibold text-soft">Drag to move · use + and − (or pinch) to zoom · click a topic</span>
+              )}
+            </div>
           </div>
 
           <aside className="card flex flex-col gap-4.5 p-6 min-[1001px]:sticky min-[1001px]:top-24">
@@ -121,13 +129,13 @@ const PathView = ({ path }: { path: LearningPath }) => {
               <span className="flex items-baseline justify-between">
                 <span className="font-display text-[17px] font-extrabold text-ink">Your progress</span>
                 <span className="text-[13px] font-extrabold text-brand">
-                  {done}/{steps.length}
+                  {roadmap.done}/{roadmap.total} topics
                 </span>
               </span>
               <span className="h-2 overflow-hidden rounded-full bg-chip" aria-hidden="true">
                 <span
                   className="block h-full rounded-full bg-[linear-gradient(90deg,#1B6FD0,#0E97B0)]"
-                  style={{ width: `${steps.length ? (done / steps.length) * 100 : 0}%` }}
+                  style={{ width: `${roadmap.total ? (roadmap.done / roadmap.total) * 100 : 0}%` }}
                 />
               </span>
             </div>
@@ -177,11 +185,21 @@ const PathView = ({ path }: { path: LearningPath }) => {
           </aside>
         </div>
       </section>
+
+      <NodeDrawer
+        path={path}
+        node={openNode}
+        states={roadmap.states}
+        facts={roadmap.facts}
+        signedIn={roadmap.signedIn}
+        onOpen={open}
+        onClose={close}
+      />
     </>
   );
 };
 
-/** /paths/:pathId — one career roadmap (F-008). */
+/** /paths/:pathId — one career roadmap (F-008), shown as a skill tree since F-012. `?node=<id>` opens a topic. */
 const PathDetail = () => {
   const { pathId = "" } = useParams();
   const path = usePath(pathId);

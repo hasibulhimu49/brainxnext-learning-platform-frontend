@@ -10,6 +10,32 @@ export const profileSchema = z.object({
 });
 export type ProfileValues = z.infer<typeof profileSchema>;
 
+/* ---- profile photo (F-011) ---- */
+
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+/** The file a student picks, before it is cropped and shrunk in the browser. */
+export const photoFileSchema = z
+  .instanceof(File)
+  .refine((f) => PHOTO_TYPES.includes(f.type), "Choose a JPG, PNG or WebP image")
+  .refine((f) => f.size <= PHOTO_MAX_BYTES, "Choose an image under 5 MB");
+
+/** What is stored: a small image data URL (the browser sends a 512px JPEG, about 50 kB). */
+export const photoSchema = z
+  .string()
+  .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, "Choose a JPG, PNG or WebP image")
+  .max(400_000, "That image is too large");
+
+/** PATCH /me/profile body: any of the profile fields, and / or the photo (null removes it). */
+export const profilePatchSchema = profileSchema.partial().extend({ photo: photoSchema.nullable().optional() });
+
+/** Verification codes are letters and digits only. */
+export const studentIdCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9]{8,32}$/);
+
 export const changePasswordSchema = z
   .object({
     current: z.string().min(1, "Enter your current password"),

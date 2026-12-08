@@ -12,11 +12,11 @@ React Router v7 in declarative mode (`<BrowserRouter>`); the whole tree is in `s
 
 | Guard | Routes | Behaviour |
 | --- | --- | --- |
-| `RequireAuth` | `/dashboard`, `/dashboard/courses`, `/dashboard/reviews`, `/certificates`, `/certificates/:certId`, `/settings/:tab?`, `/learn`, `/learn/:courseId/project`, `/learn/:courseId/quiz/:module`, `/orders/:orderId`, `/checkout/:courseId`, `/checkout/cart`, `/checkout/plan/:plan` | no session → `/login?next=<path+search>` (plus `&reason=expired` after a 401) |
-| `RequireRole role="admin"` | `/admin`, `/admin/*`, `/admin/courses/new`, `/admin/courses/:courseId/edit` | guest → login; signed-in non-admin → 403 page. Skipped while `OPEN_ADMIN` is on (mock API demo mode) |
+| `RequireAuth` | `/dashboard`, `/dashboard/courses`, `/dashboard/reviews`, `/certificates`, `/certificates/:certId`, `/student-id`, `/settings/:tab?`, `/learn`, `/learn/:courseId/project`, `/learn/:courseId/quiz/:module`, `/orders/:orderId`, `/checkout/:courseId`, `/checkout/cart`, `/checkout/plan/:plan` | no session → `/login?next=<path+search>` (plus `&reason=expired` after a 401) |
+| `RequireRole role="admin"` | `/admin`, `/admin/*`, `/admin/courses/new`, `/admin/courses/:courseId/edit`, `/admin/roadmaps/new`, `/admin/roadmaps/:pathId/edit` | guest → login; signed-in non-admin → 403 page. Skipped while `OPEN_ADMIN` is on (mock API demo mode) |
 | `GuestOnly` | `/login`, `/register`, `/verify-otp`, `/forgot-password` | signed-in → `?next=` or `/admin` / `/dashboard` by role. Checked when the screen opens, so login/OTP can show their own success state |
 
-Open to everyone: marketing pages, catalog, course detail, `/notes`, `/paths`, `/wishlist`, `/cart`, `/verify/:certId?`, legal pages, the player `/learn/:courseId/:lessonId?` (guests can watch free preview lessons; the player gates every other lesson itself), `/reset-password` (token-based), `/support`, `/thank-you`, `/403`.
+Open to everyone: marketing pages, catalog, course detail, `/notes`, `/paths`, `/wishlist`, `/cart`, `/verify/:certId?`, `/verify/student/:code`, legal pages, the player `/learn/:courseId/:lessonId?` (guests can watch free preview lessons; the player gates every other lesson itself), `/reset-password` (token-based), `/support`, `/thank-you`, `/403`.
 
 Helpers in `src/routes/redirects.ts`: `safeNext()` (only internal paths starting with `/`, never `//`), `homeFor(role)`, `loginPath(next, expired)`.
 
@@ -32,7 +32,9 @@ Helpers in `src/routes/redirects.ts`: `safeNext()` (only internal paths starting
 - `/orders/:orderId` — receipt (someone else's or unknown → "Order not found"). Every successful checkout lands here.
 - `/certificates` (list) and `/certificates/:certId` (yours; `?print=1` opens the print dialog). `/certificate` → `/certificates`.
 - `/verify/:certId?` — public certificate verification. Share / LinkedIn links point to `<origin>/verify/<id>`.
-- `/paths/:pathId` — one career roadmap.
+- `/student-id` — the student's ID card (F-011): flip, PNG download, print. `/verify/student/:code` — public check of a pass; the card's QR code points here. The more specific path wins over `/verify/:certId`.
+- `/paths/:pathId` — one career roadmap as a skill tree (F-012), with a Tree / List toggle (phones start on List). `?node=<nodeId>` opens that topic's drawer; closing it removes the parameter. A draft or unknown roadmap shows "Roadmap not found".
+- `/admin/roadmaps` — every roadmap, drafts included (inside the admin shell). `/admin/roadmaps/new` and `/admin/roadmaps/:pathId/edit` — the standalone roadmap editor (no admin shell, like the course editor). Saving a new roadmap replaces the URL with its `/edit` page.
 - `/dashboard/courses` (tabs In progress / Completed / All) and `/dashboard/reviews` (my submissions + mentor feedback).
 - `/support?handbook=<slug>` → `/thank-you?amount=&handbook=` carries the handbook through the donation so the thank-you page can download it.
 

@@ -135,6 +135,21 @@ const DashboardView = ({ data }: { data: DashboardData }) => {
               </div>
             </div>
 
+            {/* Student ID (F-011) */}
+            <Link
+              to="/student-id"
+              className="card flex items-center gap-3.5 p-5 text-ink transition-colors hover:border-brand hover:text-ink"
+            >
+              <span className="bg-grad-brand flex h-11 w-11 flex-none items-center justify-center rounded-[14px]">
+                <Icon name="badge" size={22} className="text-white" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-display text-base font-extrabold">Student ID</span>
+                <span className="text-[12.5px] font-semibold text-soft">Your Student Learning Pass</span>
+              </span>
+              <Icon name="chevron_right" size={20} className="text-soft" />
+            </Link>
+
             {/* Certificates */}
             <div className="card p-6">
               <div className="mb-3.5 flex items-baseline justify-between gap-3">

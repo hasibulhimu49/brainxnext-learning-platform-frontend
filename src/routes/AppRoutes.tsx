@@ -22,6 +22,8 @@ const Privacy = lazy(() => import("@/pages/legal/Privacy"));
 const Terms = lazy(() => import("@/pages/legal/Terms"));
 const Refunds = lazy(() => import("@/pages/legal/Refunds"));
 const VerifyCertificate = lazy(() => import("@/pages/certificates/VerifyCertificate"));
+const VerifyStudentId = lazy(() => import("@/pages/account/VerifyStudentId"));
+const StudentId = lazy(() => import("@/pages/account/StudentId"));
 const Wishlist = lazy(() => import("@/pages/shop/Wishlist"));
 const Cart = lazy(() => import("@/pages/shop/Cart"));
 const Paths = lazy(() => import("@/pages/paths/Paths"));
@@ -64,6 +66,8 @@ const AdminPromos = lazy(() => import("@/pages/admin/AdminPromos"));
 const AdminInbox = lazy(() => import("@/pages/admin/AdminInbox"));
 const AdminInboxDetail = lazy(() => import("@/pages/admin/AdminInboxDetail"));
 const AdminNewCourse = lazy(() => import("@/pages/admin/AdminNewCourse"));
+const AdminRoadmaps = lazy(() => import("@/pages/admin/AdminRoadmaps"));
+const AdminRoadmapEditor = lazy(() => import("@/pages/admin/AdminRoadmapEditor"));
 
 /* Errors */
 const Forbidden = lazy(() => import("@/pages/errors/Forbidden"));
@@ -92,6 +96,8 @@ const AppRoutes = () => (
         <Route path="refunds" element={<Refunds />} />
         <Route path="verify" element={<VerifyCertificate />} />
         <Route path="verify/:certId" element={<VerifyCertificate />} />
+        {/* student pass check (F-011); more specific than verify/:certId, so it wins */}
+        <Route path="verify/student/:code" element={<VerifyStudentId />} />
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="cart" element={<Cart />} />
         <Route path="paths" element={<Paths />} />
@@ -108,6 +114,7 @@ const AppRoutes = () => (
           <Route path="dashboard/courses" element={<MyCourses />} />
           <Route path="dashboard/reviews" element={<MyReviews />} />
           <Route path="certificates" element={<Certificates />} />
+          <Route path="student-id" element={<StudentId />} />
         </Route>
         <Route element={<PublicLayout footer={false} />}>
           <Route path="settings" element={<Settings />} />
@@ -146,12 +153,15 @@ const AppRoutes = () => (
           <Route path="submissions" element={<AdminSubmissions />} />
           <Route path="submissions/:submissionId" element={<AdminSubmissionDetail />} />
           <Route path="promos" element={<AdminPromos />} />
+          <Route path="roadmaps" element={<AdminRoadmaps />} />
           <Route path="inbox" element={<AdminInbox />} />
           <Route path="inbox/:ticketId" element={<AdminInboxDetail />} />
           <Route path=":section" element={<AdminDashboard />} />
         </Route>
         <Route path="admin/courses/new" element={<AdminNewCourse />} />
         <Route path="admin/courses/:courseId/edit" element={<AdminNewCourse />} />
+        <Route path="admin/roadmaps/new" element={<AdminRoadmapEditor />} />
+        <Route path="admin/roadmaps/:pathId/edit" element={<AdminRoadmapEditor />} />
       </Route>
 
       <Route path="403" element={<Forbidden />} />

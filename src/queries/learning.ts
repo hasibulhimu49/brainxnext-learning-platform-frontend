@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { learningService } from "@/services/learningService";
 import { useIsSignedIn } from "@/stores/authStore";
 import type { ProjectSubmissionValues } from "@/schemas/learner";
@@ -25,6 +25,18 @@ export const useIsEnrolled = (courseId: string) => {
 
 export const useProgress = (courseId: string) =>
   useQuery({ queryKey: queryKeys.me.progress(courseId), queryFn: () => learningService.progress(courseId), enabled: useIsSignedIn() });
+
+/** Lesson progress for several courses at once (the roadmap's lesson nodes, F-012). Disabled for guests. */
+export const useLessonProgress = (courseIds: readonly string[]) => {
+  const signedIn = useIsSignedIn();
+  return useQueries({
+    queries: courseIds.map((id) => ({
+      queryKey: queryKeys.me.progress(id),
+      queryFn: () => learningService.progress(id),
+      enabled: signedIn,
+    })),
+  });
+};
 
 export const useEnroll = () => {
   const qc = useQueryClient();

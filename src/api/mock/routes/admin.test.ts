@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { API_ERROR_CODES } from "@/api/envelope";
 import { findValidPromo, orders } from "@/api/mock/db/commerce";
-import { resetMockAdmin } from "@/api/mock/db/admin";
+import { adminCourses, resetMockAdmin } from "@/api/mock/db/admin";
 import { authService } from "@/services/authService";
 import { adminService } from "@/services/adminService";
 import { useAuthStore } from "@/stores/authStore";
@@ -127,6 +127,34 @@ describe("admin mock API — promos, courses, inbox", () => {
     });
     await expect(adminService.updatePromo("SPRING25", { active: false })).resolves.toMatchObject({ status: "inactive" });
     expect(findValidPromo("SPRING25")).toBeUndefined();
+  });
+
+  it("saves class video links and the curriculum order; rejects a bad link", async () => {
+    const { draft } = await adminService.course("java-generics");
+    expect(draft.modules[0]?.lessons[0]?.video).toBe("https://youtu.be/ircakgWb5qY");
+    const [first, second, ...rest] = draft.modules;
+    if (!first || !second) throw new Error("seed course needs two modules");
+    const lessons = [...second.lessons].reverse().map((l, i) => (i === 0 ? { ...l, video: "https://vimeo.com/76979871" } : l));
+    const saved = await adminService.updateCourse("java-generics", {
+      course: { ...draft, modules: [{ ...second, lessons }, first, ...rest] },
+    });
+    expect(saved.draft.modules.map((m) => m.title).slice(0, 2)).toEqual([second.title, first.title]);
+    expect(saved.draft.modules[0]?.lessons).toEqual(lessons);
+    const broken = { ...draft, modules: [{ ...first, lessons: [{ title: "A", dur: "", video: "https://example.com/a.mp4" }] }] };
+    await expect(adminService.updateCourse("java-generics", { course: broken })).rejects.toMatchObject({
+      code: API_ERROR_CODES.validation,
+    });
+  });
+
+  it("opens and saves a course stored before classes had a video link", async () => {
+    adminCourses.update(
+      (c) => c.id === "java-generics",
+      // what an older browser session left in storage
+      (c) => JSON.parse(JSON.stringify(c, (key, value: unknown) => (key === "video" ? undefined : value))) as typeof c
+    );
+    const { draft } = await adminService.course("java-generics");
+    expect(draft.modules.every((m) => m.lessons.every((l) => l.video === ""))).toBe(true);
+    await expect(adminService.updateCourse("java-generics", { status: "draft" })).resolves.toMatchObject({ status: "draft" });
   });
 
   it("creates, edits, unpublishes and deletes a course", async () => {

@@ -1,9 +1,14 @@
 import { api } from "@/api/client";
 import type { AddStudentValues, NoteValues, PromoInput } from "@/schemas/admin";
 import type { CourseDraftValues } from "@/schemas/course";
+import type { RoadmapDraftValues } from "@/schemas/roadmap";
+import type { RoadmapStatus } from "@/types/path";
 import type {
   AdminCounts,
   AdminCourseDetail,
+  AdminPathDetail,
+  AdminPathPatch,
+  AdminPathRow,
   AdminCoursePatch,
   AdminCourseRow,
   AdminCourseStatus,
@@ -33,6 +38,14 @@ export const adminService = {
     api.post<{ id: string; status: AdminCourseStatus }>("/admin/courses", { course, status }),
   updateCourse: (id: string, patch: AdminCoursePatch) => api.patch<AdminCourseDetail>(`/admin/courses/${encodeURIComponent(id)}`, patch),
   deleteCourse: (id: string) => api.delete<{ id: string; deleted: true }>(`/admin/courses/${encodeURIComponent(id)}`),
+
+  /* roadmaps (F-012) */
+  paths: () => api.get<AdminList<AdminPathRow>>("/admin/paths"),
+  path: (id: string) => api.get<AdminPathDetail>(`/admin/paths/${encodeURIComponent(id)}`),
+  createPath: (path: RoadmapDraftValues, status: RoadmapStatus) =>
+    api.post<{ id: string; status: RoadmapStatus }>("/admin/paths", { path, status }),
+  updatePath: (id: string, patch: AdminPathPatch) => api.patch<AdminPathDetail>(`/admin/paths/${encodeURIComponent(id)}`, patch),
+  deletePath: (id: string) => api.delete<{ id: string; deleted: true }>(`/admin/paths/${encodeURIComponent(id)}`),
 
   students: () => api.get<AdminList<AdminStudentRow>>("/admin/students"),
   student: (id: string) => api.get<AdminStudentDetail>(`/admin/students/${encodeURIComponent(id)}`),

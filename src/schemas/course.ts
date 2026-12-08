@@ -1,11 +1,24 @@
 import { z } from "zod";
+import { videoEmbedUrl } from "@/lib/video";
 import { COURSE_CATEGORIES, COURSE_LEVELS } from "@/types/course";
 
 export const COURSE_LANGUAGES = ["Bangla", "English"] as const;
 
+export const VIDEO_LINK_MESSAGE = "Use a YouTube, Vimeo or Mux link";
+
+/**
+ * A class video is optional; when given it must be an https YouTube or Vimeo video, or an uploaded video's
+ * Mux link: exactly the links the drawer and player can embed.
+ */
+export const isVideoLink = (value: string) => {
+  const link = value.trim();
+  return !link || videoEmbedUrl(link) !== null;
+};
+
 const lessonSchema = z.object({
   title: z.string(),
   dur: z.string(),
+  video: z.string().refine(isVideoLink, VIDEO_LINK_MESSAGE),
 });
 
 const moduleSchema = z.object({
@@ -40,7 +53,7 @@ export const coursePublishSchema = courseDraftSchema
   })
   .refine((v) => v.pricing === "free" || Number(v.price) > 0, { path: ["price"], message: "Set a price for a paid course" });
 
-export const emptyLesson = () => ({ title: "", dur: "" });
+export const emptyLesson = () => ({ title: "", dur: "", video: "" });
 export const emptyModule = () => ({ title: "", lessons: [emptyLesson()] });
 
 export const defaultCourseDraft: CourseDraftValues = {

@@ -1,4 +1,4 @@
-import { changePasswordSchema, profileSchema } from "@/schemas/account";
+import { changePasswordSchema, profilePatchSchema } from "@/schemas/account";
 import { API_ERROR_CODES as CODES } from "../../envelope";
 import { isPro } from "../db/billing";
 import { buildDashboard } from "../db/dashboard";
@@ -42,7 +42,7 @@ export const learnerRoutes: MockRoute[] = [
     handler: (req) => {
       const user = requireUser(req);
       if (!user) return unauthorized();
-      const parsed = profileSchema.safeParse(req.body);
+      const parsed = profilePatchSchema.safeParse(req.body);
       if (!parsed.success) return invalid(parsed.error.issues);
       // the email only changes through the OTP-verified POST /me/email flow
       updateUser(user.email, parsed.data);

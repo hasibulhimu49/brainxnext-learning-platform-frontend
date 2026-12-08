@@ -13,6 +13,7 @@ import { useProfile, useUpdateProfile } from "@/queries/account";
 import { profileSchema, type ProfileValues } from "@/schemas/account";
 import type { Profile } from "@/types/account";
 import ChangeEmailDialog from "./ChangeEmailDialog";
+import ProfilePhoto from "./ProfilePhoto";
 import { SavedNote, SettingsCard } from "./SettingsBlocks";
 
 const ProfileForm = ({ profile }: { profile: Profile }) => {
@@ -42,6 +43,7 @@ const ProfileForm = ({ profile }: { profile: Profile }) => {
 
   return (
     <SettingsCard title="Profile">
+      <ProfilePhoto profile={profile} />
       <Form {...form}>
         <form className="flex flex-col gap-4.5" onSubmit={onSubmit} noValidate>
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">

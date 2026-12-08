@@ -35,6 +35,7 @@ const PathCard = ({ path }: { path: LearningPath }) => {
         ))}
       </ol>
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3.5 text-[12.5px] font-bold text-muted">
+        <span>{plural(path.nodes.length, "topic")}</span>
         <span>{plural(steps.length, "course")}</span>
         <span>~{totalHours}h</span>
         <span className="text-success">{freeCount} free</span>

@@ -1,5 +1,6 @@
 import type { MockRoute } from "../http";
 import { adminRoutes } from "./admin";
+import { adminPathRoutes } from "./adminPaths";
 import { assistantRoutes } from "./assistant";
 import { authRoutes } from "./auth";
 import { catalogRoutes } from "./catalog";
@@ -9,6 +10,8 @@ import { learnerRoutes } from "./learner";
 import { pathRoutes } from "./paths";
 import { quizRoutes } from "./quizzes";
 import { reviewRoutes } from "./reviews";
+import { studentIdRoutes } from "./studentId";
+import { videoRoutes } from "./videos";
 
 /**
  * Every mock endpoint, one module per area so features can be worked on in parallel.
@@ -21,8 +24,11 @@ export const routes: MockRoute[] = [
   ...checkoutRoutes,
   ...contentRoutes,
   ...adminRoutes,
+  ...adminPathRoutes,
   ...assistantRoutes,
   ...reviewRoutes,
   ...quizRoutes,
   ...pathRoutes,
+  ...studentIdRoutes,
+  ...videoRoutes,
 ];

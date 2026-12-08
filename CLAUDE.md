@@ -67,7 +67,7 @@ Current owners:
 
 Conventions:
 
-- shadcn/ui primitives live in `src/components/ui`, themed with the design tokens; shared components in `src/components/common` (incl. `FormFeedback` — `Alert`, `FieldError`, `SubmitButton`, `SuccessState` — and `useFocusTrap`), feature components in `auth/`, `admin/`, `learner/`, `course/`, `player/`, `checkout/`, `billing/`, `shop/`, `marketing/`, `assistant/`.
+- shadcn/ui primitives live in `src/components/ui`, themed with the design tokens; shared components in `src/components/common` (incl. `FormFeedback` — `Alert`, `FieldError`, `SubmitButton`, `SuccessState` — and `useFocusTrap`), feature components in `auth/`, `admin/` (incl. `course-editor/`, `roadmap-editor/`), `learner/`, `course/`, `player/`, `checkout/`, `billing/`, `shop/`, `marketing/`, `assistant/`, `roadmap/`.
 - Pages are split into a data wrapper (query + `<QueryStatus>`) and a typed view that receives the loaded data (see `CourseDetail`, `Player`, `Dashboard`).
 - Styling: Tailwind CSS v4. Design tokens in `src/index.css` map to `bg-page`, `bg-surface`, `text-ink`, `text-muted`, `text-soft`, `border-line`, `bg-chip`. Accent text (`text-brand`, `text-teal`, `text-success`, `text-amber`, `text-danger`) uses contrast-safe colours per theme; `text-brand-solid` never switches (for fixed white chips). Add shadcn components with `npx shadcn@latest add <name>` (config: `components.json`) and restyle them to the tokens. `text-muted` is our secondary text colour, so don't use shadcn's `bg-muted` — use `bg-surface2`.
 
@@ -112,22 +112,22 @@ Before finishing any change: `npm run typecheck && npm run lint && npm test`. Ru
 
 ```
 src/
-  api/          client.ts (Axios), envelope.ts, config.ts, mock/ (adapter, http, routes/, db/ incl. curricula)
+  api/          client.ts (Axios), upload.ts (file PUT to the video host), envelope.ts, config.ts, mock/ (adapter, host, http, routes/, db/ incl. curricula)
   services/     endpoint functions (only place besides api/ that talks to the client)
   queries/      TanStack Query hooks + keys
   stores/       Zustand stores (auth, ui, shop)
   schemas/      Zod schemas + form value types
   types/        domain types (API contracts)
   constants/    UI copy/config that is not server data
-  hooks/        shared hooks (useCart, useWalletCheckout, usePathSteps, usePageTitle, useTheme)
-  lib/          pure helpers (utils, dates, billing, lessons, csv, admin, queryClient)
+  hooks/        shared hooks (useCart, useWalletCheckout, usePathSteps, useRoadmap, usePageTitle, useTheme)
+  lib/          pure helpers (utils, dates, billing, lessons, csv, admin, image, studentId, roadmap, video, queryClient)
   components/
     ui/         shadcn primitives
     common/     app-wide pieces (Navbar, Footer, Icon, QueryStatus, FormFeedback, …)
     auth/       AuthCard / AuthHeader / OrDivider, AuthInputs
-    admin/      admin panel (AdminSidebar, DataTable, dialogs/, course-editor/)
+    admin/      admin panel (AdminSidebar, DataTable, dialogs/, course-editor/, roadmap-editor/)
     learner/    signed-in learner pieces (dashboard rows, certificates, notifications, settings/)
-    course/  player/  checkout/ (CheckoutFlow, …)  billing/  shop/  assistant/   feature components
+    course/  player/  checkout/ (CheckoutFlow, …)  billing/  shop/  assistant/  roadmap/   feature components
     marketing/  marketing pieces + planCards (pricing cards) + useCatalogStats (real catalog counts)
   layouts/      PublicLayout, AuthLayout, AdminLayout
   pages/        route screens, one folder per area:
