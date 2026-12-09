@@ -37,9 +37,11 @@ The client always checks `success` before reading `data`. A failure, a non-envel
 | `content.ts` | `/handbooks`, `/certificates/:id`, `/contact` |
 | `reviews.ts` | `/me/reviews/:courseId` |
 | `quizzes.ts` | `/courses/:courseId/quizzes/:module`, `/me/quizzes/*` |
-| `paths.ts` | `/paths`, `/paths/:id` |
+| `paths.ts` | `/paths`, `/paths/:id`, `/me/paths/:id/progress` |
 | `assistant.ts` | `/assistant/chat` |
-| `admin.ts` | `/admin/*` |
+| `admin.ts` | `/admin/*` (except roadmaps) |
+| `adminPaths.ts` | `/admin/paths`, `/admin/paths/:id` (F-012) |
+| `videos.ts` | `/admin/videos/uploads`, `/admin/videos/uploads/:id/complete` (F-013); the browser's PUT to the host is answered by `mock/host.ts` |
 | `shared.ts` | `invalid`, `unauthorized`, `forbidden`, `requireUser`, `requireAdmin` |
 
 Mock data lives in `src/api/mock/db/`, persisted in localStorage under `bxn-mock-*` keys (`store.ts` → `createCollection`):
@@ -55,8 +57,9 @@ Mock data lives in `src/api/mock/db/`, persisted in localStorage under `bxn-mock
 | `commerce.ts` | orders, promos, submissions, support tickets |
 | `dashboard.ts` | builds `/me/dashboard` |
 | `quizzes.ts` | quiz questions per course module + best scores |
-| `paths.ts` | career roadmaps |
+| `paths.ts` | career roadmaps (graphs of topics with sub-topic checklists and prerequisite links), learners' marked topics and sub-topics; older stored roadmaps are normalised on read (v1 sub-topic nodes fold into their parent's `subtopics`) |
 | `admin.ts` | admin courses, students, reviews, notes (seeded from `HANDBOOKS`), payment events |
+| `videos.ts` | open upload slots (in memory, metadata only: the mock host counts bytes and keeps none) |
 
 Tests reset them in `src/test/setup.ts`.
 
@@ -143,7 +146,9 @@ All `/me/*` endpoints need a user token (no session → `401`). Orders use the s
 | `POST /me/email/verify` | `{ code }` (`000000` = wrong) | new `AuthSession` (the token encodes the email); records move to the new email |
 | `DELETE /me` | `{ confirm: "DELETE" }` | `{ deleted: true }`; admins → `403`; orders are kept |
 | `POST /courses/:id/enroll` | — | now also enrols Pro members in paid courses (`source: "pro"`) |
-| `PATCH /me/profile` | `{ name, bio, portfolio, goal }` | the email is no longer changed here; response is the full `Profile` (with `memberSince`) |
+| `PATCH /me/profile` | `{ name, bio, portfolio, goal }` and / or `{ photo }` (F-011: image data URL, or `null` to remove) | the email is no longer changed here; response is the full `Profile` (with `memberSince`, `photo`) |
+| `GET /me/student-id` (F-011) | — | `StudentIdCard`; `404 NOT_FOUND` when the student has no purchased course and no Pro plan |
+| `GET /student-ids/:code` (F-011) | — (public) | `StudentIdVerification` (no photo, no email); unknown or malformed code → `404`. Looked up by a random code, never by the printed student id |
 
 New error codes in `API_ERROR_CODES`: `PAYMENT_DECLINED`, `ORDER_NOT_PENDING`, `ALREADY_SUBSCRIBED`, `UPGRADE_REQUIRED`, `REFUND_NOT_ALLOWED`. Mock data: `src/api/mock/db/billing.ts` (`bxn-mock-subscriptions`; the demo student's Pro lapsed on 1 Sep 2026, so they start Free), certificates in `db/learning.ts` (`bxn-mock-certificates`), entitlement rules in `db/entitlement.ts`, preferences / read notifications / pending email on the mock user (`db/users.ts`). Route modules: `routes/billing.ts`, `routes/achievements.ts`, `routes/account.ts`, spread into `learnerRoutes`.
 
@@ -167,4 +172,14 @@ While the mock API is on, `OPEN_ADMIN` (`src/api/config.ts`, env `VITE_OPEN_ADMI
 | `GET /courses/:id/quizzes/:module` | `Quiz` without answers (0-based module, enrolled only; each course has its own quizzes); unknown → `404`, not enrolled → `403 NOT_ENROLLED` |
 | `POST /me/quizzes/:courseId/:module` | `{ answers: number[] }` → `QuizResult` with explanations; best score kept |
 | `GET /me/quizzes/:courseId` | `QuizScore[]` |
-| `GET /paths`, `GET /paths/:id` | `LearningPath` (public, shown as "Career roadmaps") |
+| `GET /paths`, `GET /paths/:id` | `LearningPath` (public, shown as "Career roadmaps"): `nodes` (`RoadmapNode`: optional `courseId` / `lessonId`, `x`, `y`, and `subtopics`: ordered `RoadmapSubtopic { id, title, summary, courseId, lessonId, videoUrl }`) and `edges` (prerequisite links between topics). Published only; a draft → `404` |
+| `GET /me/paths/:id/progress` | `RoadmapProgress { pathId, completed: nodeId[] }` (F-012); guests → `401` |
+| `PUT /me/paths/:id/progress` | `{ nodeId, completed }` → `RoadmapProgress`. `nodeId` is a topic or a sub-topic id. Marking needs the topic's prerequisites done (a sub-topic uses its topic's) → otherwise `422 VALIDATION_ERROR` "Finish X first."; marking a topic that has sub-topics → `422` "Tick its sub-topics instead." (it completes when they are all done); unknown node → `422`; unknown roadmap → `404` |
+| `GET /admin/paths` | `AdminList<AdminPathRow>` (admin only) |
+| `POST /admin/paths` | `{ path: RoadmapDraftValues, status }` → `{ id, status }`. Draft or publish schema (`src/schemas/roadmap.ts`), plus courses and lessons must exist; issues come back in `error.details` with field paths such as `["nodes", 2, "title"]` or `["nodes", 2, "subtopics", 0, "videoUrl"]` |
+| `GET /admin/paths/:id` | `AdminPathDetail` (row + `draft`, the editor's values) |
+| `PATCH /admin/paths/:id` | `{ path?, status? }` → `AdminPathDetail`; same validation |
+| `DELETE /admin/paths/:id` | `{ id, deleted: true }`; also deletes every learner's progress on it |
+| `POST /admin/videos/uploads` | F-013, admin only. `{ fileName, fileSize, mimeType }` → `201 VideoUploadTicket { uploadId, uploadUrl, method: "PUT", expiresAt }`. The backend creates a Mux direct upload; MP4 / MOV / WebM / MKV, 1 B–2 GB, else `422` with the reason in `details[0].message` |
+| `PUT <uploadUrl>` | Sent by the browser **to the host**, not to `/api/v1`: raw file bytes, no auth header (`src/api/upload.ts`). Failure → `UPLOAD_FAILED`, abort → `UPLOAD_CANCELLED` (client-side codes) |
+| `POST /admin/videos/uploads/:id/complete` | → `UploadedVideo { videoId, playbackUrl: "https://player.mux.com/<playbackId>", status: "processing" \| "ready" }`; unknown or expired → `404`; bytes not all received → `422`. Only `playbackUrl` is saved (class `video`, sub-topic `videoUrl`) |

@@ -19,6 +19,8 @@ export const queryKeys = {
     orders: ["me", "orders"] as const,
     order: (id: string) => ["me", "orders", id] as const,
     certificates: ["me", "certificates"] as const,
+    studentId: ["me", "student-id"] as const,
+    pathProgress: (pathId: string) => ["me", "path-progress", pathId] as const,
     myCertificate: (id: string) => ["me", "certificates", id] as const,
     submissions: ["me", "submissions"] as const,
     notifications: ["me", "notifications"] as const,
@@ -28,6 +30,8 @@ export const queryKeys = {
     quizzes: (courseId: string) => ["me", "quizzes", courseId] as const,
   },
   certificate: (id: string) => ["certificates", id] as const,
+  /** public student pass lookup by verification code */
+  studentIdCheck: (code: string) => ["student-ids", code] as const,
   /** F-007: questions for one module quiz (no answers) */
   quiz: (courseId: string, module: number) => ["quiz", courseId, module] as const,
   /** F-008 */
@@ -40,7 +44,7 @@ export const queryKeys = {
     overview: ["admin", "overview"] as const,
     counts: ["admin", "counts"] as const,
     /** list + detail share a prefix, so invalidating `section(...)` refreshes both */
-    section: (section: AdminSection | "submissions" | "promos" | "tickets") => ["admin", section] as const,
-    detail: (section: AdminSection | "submissions" | "tickets", id: string) => ["admin", section, id] as const,
+    section: (section: AdminSection | "submissions" | "promos" | "tickets" | "roadmaps") => ["admin", section] as const,
+    detail: (section: AdminSection | "submissions" | "tickets" | "roadmaps", id: string) => ["admin", section, id] as const,
   },
 };

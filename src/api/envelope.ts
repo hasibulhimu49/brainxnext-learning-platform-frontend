@@ -67,6 +67,9 @@ export const API_ERROR_CODES = {
   // admin (provisional)
   noRefundRequest: "NO_REFUND_REQUEST",
   promoExists: "PROMO_EXISTS",
+  // F-013 video uploads (provisional)
+  uploadCancelled: "UPLOAD_CANCELLED",
+  uploadFailed: "UPLOAD_FAILED",
   /** the server (or the mock) failed unexpectedly */
   internal: "INTERNAL_ERROR",
 } as const;

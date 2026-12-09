@@ -1,9 +1,44 @@
-/** Learning paths (F-008). Provisional shapes for the mock endpoints GET /paths and GET /paths/:id. */
+/**
+ * Career roadmaps (F-008, graph since F-012). PROVISIONAL shapes for the mock endpoints
+ * GET /paths, GET /paths/:id, GET|PUT /me/paths/:id/progress and /admin/paths.
+ */
 
-export interface PathStep {
-  courseId: string;
-  /** one line on why this course comes at this point */
-  why: string;
+export type RoadmapStatus = "draft" | "published";
+export type RoadmapLevel = "Beginner" | "Intermediate" | "Advanced";
+
+/** One topic on the roadmap, optionally linked to a course, or to one lesson of a course. */
+export interface RoadmapNode {
+  id: string;
+  title: string;
+  /** a few lines about the topic, shown in the drawer */
+  summary: string;
+  courseId: string | null;
+  /** "<module>-<lesson>" of `courseId` (see src/lib/lessons.ts); null for the whole course */
+  lessonId: string | null;
+  /** smaller items inside this topic, in order; shown as a checklist in the drawer */
+  subtopics: RoadmapSubtopic[];
+  /** position on the canvas, in px */
+  x: number;
+  y: number;
+}
+
+/** One item of a topic's checklist. Ids are unique within the roadmap (they share the progress list with topics). */
+export interface RoadmapSubtopic {
+  id: string;
+  title: string;
+  summary: string;
+  courseId: string | null;
+  /** "<module>-<lesson>" of `courseId`; null for the whole course */
+  lessonId: string | null;
+  /** an https YouTube, Vimeo or Mux (uploaded) link, played in the drawer */
+  videoUrl: string | null;
+}
+
+/** A prerequisite link between topics: `from` must be done before `to`. */
+export interface RoadmapEdge {
+  id: string;
+  from: string;
+  to: string;
 }
 
 export interface LearningPath {
@@ -13,7 +48,23 @@ export interface LearningPath {
   description: string;
   icon: string;
   grad: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
+  level: RoadmapLevel;
   outcomes: string[];
-  steps: PathStep[];
+  status: RoadmapStatus;
+  nodes: RoadmapNode[];
+  edges: RoadmapEdge[];
+  /** ISO timestamp */
+  updatedAt: string;
+}
+
+/** GET|PUT /me/paths/:id/progress — nodes the learner marked complete */
+export interface RoadmapProgress {
+  pathId: string;
+  completed: string[];
+}
+
+/** PUT /me/paths/:id/progress body */
+export interface RoadmapProgressUpdate {
+  nodeId: string;
+  completed: boolean;
 }

@@ -102,6 +102,18 @@ const CourseView = ({ course }: { course: Detail }) => {
                   <li key={li} className="flex items-center gap-2.5 py-1.5 text-xs font-semibold text-muted">
                     <Icon name="smart_display" size={15} className="text-soft" />
                     <span className="min-w-0 flex-1 truncate">{l.title || "Untitled class"}</span>
+                    {l.video && (
+                      <a
+                        href={l.video}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Open class video"
+                        aria-label={`Open video for ${l.title || "untitled class"}`}
+                        className="flex text-brand"
+                      >
+                        <Icon name="link" size={15} />
+                      </a>
+                    )}
                     <span className="text-[10.5px] font-bold text-soft">{l.dur}</span>
                   </li>
                 ))}

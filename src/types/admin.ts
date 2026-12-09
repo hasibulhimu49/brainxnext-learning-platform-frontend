@@ -1,7 +1,9 @@
 import type { CourseDraftValues } from "@/schemas/course";
+import type { RoadmapDraftValues } from "@/schemas/roadmap";
 import type { OrderRecord, Promo } from "./commerce";
 import type { IconName } from "./course";
 import type { EnrollmentSource } from "./learning";
+import type { RoadmapLevel, RoadmapStatus } from "./path";
 
 /*
  * Admin API contracts. PROVISIONAL: these shapes come from the mock API (src/api/mock/routes/admin.ts)
@@ -112,6 +114,37 @@ export interface AdminCourseDetail extends AdminCourseRow {
 export interface AdminCoursePatch {
   course?: CourseDraftValues;
   status?: AdminCourseStatus;
+}
+
+/* ---------------- roadmaps (F-012) ---------------- */
+
+export interface AdminPathRow {
+  id: string;
+  title: string;
+  level: RoadmapLevel;
+  topics: number;
+  /** checklist items across all topics */
+  subtopics: number;
+  /** prerequisite links */
+  links: number;
+  /** distinct courses linked from its topics and sub-topics */
+  courses: number;
+  /** learners who marked at least one topic */
+  learners: number;
+  status: RoadmapStatus;
+  /** ISO timestamp */
+  updatedAt: string;
+}
+
+/** GET /admin/paths/:id — the row plus the editor's values */
+export interface AdminPathDetail extends AdminPathRow {
+  draft: RoadmapDraftValues;
+}
+
+/** PATCH /admin/paths/:id body — either field may be sent alone */
+export interface AdminPathPatch {
+  path?: RoadmapDraftValues;
+  status?: RoadmapStatus;
 }
 
 /* ---------------- students ---------------- */

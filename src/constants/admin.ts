@@ -11,6 +11,7 @@ export interface AdminNavItem {
 export const ADMIN_NAV: AdminNavItem[] = [
   { slug: "", label: "Overview", icon: "space_dashboard" },
   { slug: "courses", label: "Courses", icon: "auto_stories" },
+  { slug: "roadmaps", label: "Roadmaps", icon: "account_tree" },
   { slug: "students", label: "Students", icon: "group" },
   { slug: "submissions", label: "Submissions", icon: "assignment_turned_in", badge: "pendingSubmissions" },
   { slug: "reviews", label: "Reviews", icon: "rate_review", badge: "unansweredReviews" },
@@ -33,7 +34,7 @@ export interface SectionMeta {
 }
 
 /** Copy and chrome for each admin page (BrainXNext_*_Proper designs). Data comes from the API. */
-export const SECTION_META: Record<AdminSection | "submissions" | "promos" | "inbox", SectionMeta> = {
+export const SECTION_META: Record<AdminSection | "submissions" | "promos" | "inbox" | "roadmaps", SectionMeta> = {
   courses: {
     crumb: "Courses",
     eyebrow: "Learning",
@@ -90,6 +91,14 @@ export const SECTION_META: Record<AdminSection | "submissions" | "promos" | "inb
     desc: "Create discount codes for checkout, set limits and expiry dates.",
     cardTitle: "All codes",
     filter: "Search codes...",
+  },
+  roadmaps: {
+    crumb: "Roadmaps",
+    eyebrow: "Learning",
+    title: "Roadmaps",
+    desc: "Build career roadmaps as skill trees: topics, prerequisites and the courses behind them.",
+    cardTitle: "All roadmaps",
+    filter: "Search roadmaps...",
   },
   inbox: {
     crumb: "Inbox",

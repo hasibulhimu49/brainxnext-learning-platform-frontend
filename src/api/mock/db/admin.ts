@@ -187,6 +187,9 @@ const SEED_STATS: [number, number, number][] = [
   [0, 0, 0],
 ];
 
+/** the first class of the first seeded course has a video link, so the editor shows a filled-in one */
+const DEMO_VIDEO = "https://youtu.be/ircakgWb5qY";
+
 const DRAFT_IDS = new Set(["prompt-engineering", "motion-design"]);
 
 const toLang = (lang?: string): CourseDraftValues["lang"] => COURSE_LANGUAGES.find((l) => l === lang) ?? "English";
@@ -212,14 +215,32 @@ const seedCourses = (): StoredCourse[] =>
         pricing: c.free ? "free" : "paid",
         price: c.free ? "" : String(c.price),
         discount: discount ? String(discount) : "",
-        modules: curriculumOf(c.id).map((m) => ({ title: m.title, lessons: m.lessons.map((l) => ({ title: l.title, dur: l.dur })) })),
+        modules: curriculumOf(c.id).map((m, mi) => ({
+          title: m.title,
+          lessons: m.lessons.map((l, li) => ({ title: l.title, dur: l.dur, video: i === 0 && mi === 0 && li === 0 ? DEMO_VIDEO : "" })),
+        })),
       },
     };
   });
 
 export const adminCourses = createCollection<StoredCourse>("bxn-mock-admin-courses", seedCourses);
 
-export const findCourse = (id: string) => adminCourses.all().find((c) => c.id === id);
+/** Courses stored in the browser before F-010 have no `video` on their classes. */
+const withVideoLinks = (c: StoredCourse): StoredCourse => ({
+  ...c,
+  draft: {
+    ...c.draft,
+    modules: c.draft.modules.map((m) => ({
+      ...m,
+      lessons: m.lessons.map((l: { title: string; dur: string; video?: string }) => ({ ...l, video: l.video ?? "" })),
+    })),
+  },
+});
+
+export const findCourse = (id: string) => {
+  const course = adminCourses.all().find((c) => c.id === id);
+  return course && withVideoLinks(course);
+};
 
 export const courseRow = (c: StoredCourse): AdminCourseRow => ({
   id: c.id,

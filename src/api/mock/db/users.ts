@@ -19,6 +19,11 @@ interface MockUser {
   pendingEmail?: string | null;
   /** ISO timestamp the account was created */
   createdAt?: string;
+  /** F-011: profile photo (image data URL) and the student pass, issued the first time the student is eligible */
+  photo?: string | null;
+  studentId?: string;
+  verifyCode?: string;
+  idIssuedAt?: string;
 }
 
 const STORAGE_KEY = "bxn-mock-users";
@@ -76,6 +81,8 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 
 export const findUser = (email: string) => load().find((u) => same(u.email, email));
 
+export const listUsers = (): readonly MockUser[] => load();
+
 export const addUser = (user: Pick<MockUser, "name" | "email" | "password">) =>
   save([...load(), { ...user, role: "student", verified: false, bio: "", portfolio: "", goal: "", createdAt: new Date().toISOString() }]);
 
@@ -107,6 +114,7 @@ export const toProfile = (u: MockUser): Profile => ({
   portfolio: u.portfolio,
   goal: u.goal,
   memberSince: u.createdAt ?? null,
+  photo: u.photo ?? null,
 });
 
 /** Mock tokens just encode the email — the real backend issues JWTs. */

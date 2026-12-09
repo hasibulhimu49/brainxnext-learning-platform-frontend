@@ -25,9 +25,11 @@ const ROUTES: [path: string, heading: RegExp, account: Account][] = [
   ["/cart", /My cart/, null],
   ["/paths", /Career roadmaps/, null],
   ["/paths/backend-developer", /Backend Developer/, null],
+  ["/paths/backend-developer?node=backend-developer.fund", /Programming fundamentals/, null],
   // guests can watch free preview lessons
   ["/learn/java-generics/1-1", /Why generics exist/, null],
   ["/verify/BXN-2026-SQ-08412", /Verify a/, null],
+  ["/verify/student/ABCDEFGHJKLMNPQR", /Verify a/, null],
   // no valid amount → back to /support
   ["/thank-you", /Support Our Platform/, null],
   ["/login", /Welcome back/, null],
@@ -52,6 +54,7 @@ const ROUTES: [path: string, heading: RegExp, account: Account][] = [
   ["/dashboard/courses", /My courses/, STUDENT],
   ["/dashboard/reviews", /My reviews/, STUDENT],
   ["/certificates", /My certificates/, STUDENT],
+  ["/student-id", /Student ID/, STUDENT],
   // old link → the list
   ["/certificate", /My certificates/, STUDENT],
   ["/certificates/BXN-2026-SQ-08412", /Share/, STUDENT],
@@ -76,6 +79,9 @@ const ROUTES: [path: string, heading: RegExp, account: Account][] = [
   ["/admin/payments", /Payments/, ADMIN],
   ["/admin/notes", /Notes/, ADMIN],
   ["/admin/courses/new", /Basics/, ADMIN],
+  ["/admin/roadmaps", /Roadmaps/, ADMIN],
+  ["/admin/roadmaps/new", /Skill tree/, ADMIN],
+  ["/admin/roadmaps/backend-developer/edit", /Edit roadmap/, ADMIN],
 ];
 
 const watchProblems = (page: Page) => {

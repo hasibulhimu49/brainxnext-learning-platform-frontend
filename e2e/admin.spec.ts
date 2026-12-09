@@ -25,6 +25,52 @@ test.describe("admin operations", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Generics in Java — Revised" })).toBeVisible();
   });
 
+  test("F-010: reorder modules and classes, add a class video, save", async ({ page }) => {
+    await page.goto("/admin/courses/java-generics/edit");
+    const moduleTitles = page.getByLabel(/^Module \d+ title$/);
+    const classTitles = page.getByLabel("Class title");
+    await expect(moduleTitles).toHaveCount(4);
+    const [m1, m2] = [await moduleTitles.nth(0).inputValue(), await moduleTitles.nth(1).inputValue()];
+    const [c1, c2] = [await classTitles.nth(0).inputValue(), await classTitles.nth(1).inputValue()];
+
+    // keyboard: focus a row's handle and press the arrow keys
+    const move = async (handle: string) => {
+      await page.getByRole("button", { name: handle, exact: true }).focus();
+      await page.keyboard.press("ArrowDown");
+    };
+    await move("Reorder class 1 of module 1");
+    await expect(classTitles.nth(0)).toHaveValue(c2);
+    await expect(classTitles.nth(1)).toHaveValue(c1);
+    await page.getByLabel("Video link").nth(0).fill("https://vimeo.com/76979871");
+
+    await move("Reorder module 1");
+    await expect(moduleTitles.nth(0)).toHaveValue(m2);
+    await expect(moduleTitles.nth(1)).toHaveValue(m1);
+    // focus follows the moved row, so it can be moved again
+    await expect(page.getByRole("button", { name: "Reorder module 2", exact: true })).toBeFocused();
+
+    // mouse: drag the (now second) module back to the top
+    const grabbed = page.getByRole("button", { name: "Reorder module 2", exact: true });
+    await grabbed.hover();
+    const start = await grabbed.boundingBox();
+    if (!start) throw new Error("drag handle not found");
+    await page.mouse.down();
+    await page.mouse.move(start.x + start.width / 2, start.y - 12, { steps: 4 });
+    await page.getByLabel("Module 1 title").hover();
+    await page.mouse.up();
+    await expect(moduleTitles.nth(0)).toHaveValue(m1);
+
+    // the drag library ignores clicks for 50ms after a drop (so the drop itself isn't taken as a click)
+    await page.waitForTimeout(100);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(/\/admin\/courses\/java-generics$/);
+    await page.goto("/admin/courses/java-generics/edit");
+    await expect(classTitles.nth(0)).toHaveValue(c2);
+    await expect(classTitles.nth(1)).toHaveValue(c1);
+    await expect(page.getByLabel("Video link").nth(0)).toHaveValue("https://vimeo.com/76979871");
+    await expect(page.getByLabel("Video link").nth(1)).toHaveValue("https://youtu.be/ircakgWb5qY");
+  });
+
   test("payments → refund a paid order", async ({ page }) => {
     await page.goto("/admin/payments");
     await page.getByRole("button", { name: "Refund ORD-JS-8412" }).click();

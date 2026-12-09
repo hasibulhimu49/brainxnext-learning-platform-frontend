@@ -8,6 +8,7 @@ import ChipGroup from "@/components/admin/course-editor/ChipGroup";
 import CoursePreviewCard from "@/components/admin/course-editor/CoursePreviewCard";
 import EditorCard from "@/components/admin/course-editor/EditorCard";
 import ModuleEditor from "@/components/admin/course-editor/ModuleEditor";
+import { SortableList } from "@/components/admin/course-editor/Sortable";
 import PricingOptions from "@/components/admin/course-editor/PricingOptions";
 import ThumbnailPicker from "@/components/admin/course-editor/ThumbnailPicker";
 import { Alert, FieldError } from "@/components/common/FormFeedback";
@@ -56,6 +57,7 @@ const CourseEditor = ({ initial }: { initial?: AdminCourseDetail }) => {
     setValue,
     setError,
     clearErrors,
+    trigger,
     subscribe,
     formState: { errors, isDirty },
   } = useForm<CourseDraftValues>({ resolver: zodResolver(courseDraftSchema), defaultValues: initial?.draft ?? defaultCourseDraft });
@@ -100,9 +102,10 @@ const CourseEditor = ({ initial }: { initial?: AdminCourseDetail }) => {
       }
     );
 
-  /** Publishing (or saving a published course) needs the full publish rules. */
-  const validForPublish = () => {
-    const result = coursePublishSchema.safeParse(getValues());
+  /** Drafts only need well-formed values (e.g. video links); publishing (or saving a published course) needs the full publish rules. */
+  const validated = (as: "draft" | "published") => {
+    clearErrors();
+    const result = (as === "published" ? coursePublishSchema : courseDraftSchema).safeParse(getValues());
     if (result.success) return result.data;
     for (const issue of result.error.issues) {
       setError(issue.path.join(".") as FieldPath<CourseDraftValues>, { message: issue.message });
@@ -110,22 +113,17 @@ const CourseEditor = ({ initial }: { initial?: AdminCourseDetail }) => {
     return null;
   };
 
-  const saveDraft = () => {
-    clearErrors();
-    createAs(getValues(), "draft");
+  const saveAs = (as: "draft" | "published") => {
+    const course = validated(as);
+    if (course) createAs(course, as);
   };
-
-  const publish = () => {
-    clearErrors();
-    const course = validForPublish();
-    if (course) createAs(course, "published");
-  };
+  const saveDraft = () => saveAs("draft");
+  const publish = () => saveAs("published");
 
   /** Edit mode → PATCH with the course's current status, then back to its detail page. */
   const saveChanges = () => {
     if (!initial) return;
-    clearErrors();
-    const course = initial.status === "published" ? validForPublish() : getValues();
+    const course = validated(initial.status);
     if (!course) return;
     update.mutate(
       { id: initial.id, patch: { course } },
@@ -300,15 +298,20 @@ const CourseEditor = ({ initial }: { initial?: AdminCourseDetail }) => {
               </Button>
             }
           >
-            {modules.fields.map((m, mi) => (
-              <ModuleEditor
-                key={m.id}
-                index={mi}
-                control={control}
-                register={register}
-                onRemove={() => modules.fields.length > 1 && modules.remove(mi)}
-              />
-            ))}
+            <SortableList ids={modules.fields.map((m) => m.id)} itemName="Module" onMove={modules.move}>
+              {modules.fields.map((m, mi) => (
+                <ModuleEditor
+                  key={m.id}
+                  id={m.id}
+                  index={mi}
+                  control={control}
+                  register={register}
+                  trigger={trigger}
+                  setValue={setValue}
+                  onRemove={() => modules.fields.length > 1 && modules.remove(mi)}
+                />
+              ))}
+            </SortableList>
             <FieldError message={errors.modules?.message ?? errors.modules?.root?.message} />
             <span className="text-[12.5px] font-bold text-soft">
               {plural(modules.fields.length, "module")} · {plural(lessonCount, "class", "es")}

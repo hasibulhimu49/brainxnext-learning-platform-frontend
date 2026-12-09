@@ -22,6 +22,32 @@ export const useUpdateProfile = () => {
   });
 };
 
+/** Save or remove (null) the profile photo; the student ID card shows the same photo. */
+export const useUpdatePhoto = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: accountService.updatePhoto,
+    onSuccess: (profile) => {
+      qc.setQueryData(queryKeys.me.profile, profile);
+      void qc.invalidateQueries({ queryKey: queryKeys.me.studentId });
+    },
+  });
+};
+
+/* ---------------- student ID card (F-011) ---------------- */
+
+/** The signed-in student's pass. Fails with NOT_FOUND when they aren't eligible (no purchased course, no Pro). */
+export const useStudentId = () => useQuery({ queryKey: queryKeys.me.studentId, queryFn: accountService.studentId, retry: false });
+
+/** Public pass lookup by verification code (the QR link). */
+export const useStudentIdCheck = (code: string) =>
+  useQuery({
+    queryKey: queryKeys.studentIdCheck(code),
+    queryFn: () => accountService.verifyStudentId(code),
+    enabled: !!code,
+    retry: false,
+  });
+
 export const useChangePassword = () => useMutation({ mutationFn: accountService.changePassword });
 
 /** Public certificate lookup by id (the /verify/:certId deep link). */

@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AddStudentValues, NoteValues, PromoInput } from "@/schemas/admin";
 import type { CourseDraftValues } from "@/schemas/course";
+import type { RoadmapDraftValues } from "@/schemas/roadmap";
+import type { RoadmapStatus } from "@/types/path";
 import { adminService } from "@/services/adminService";
-import type { AdminCoursePatch, AdminCourseStatus, AdminStudentStatus, SubmissionDecision } from "@/types/admin";
+import type { AdminCoursePatch, AdminPathPatch, AdminCourseStatus, AdminStudentStatus, SubmissionDecision } from "@/types/admin";
 import { queryKeys } from "./keys";
 
 const keys = queryKeys.admin;
@@ -16,6 +18,11 @@ export const useAdminCounts = () => useQuery({ queryKey: keys.counts, queryFn: a
 export const useAdminCourses = () => useQuery({ queryKey: keys.section("courses"), queryFn: adminService.courses });
 export const useAdminCourse = (id: string) =>
   useQuery({ queryKey: keys.detail("courses", id), queryFn: () => adminService.course(id), enabled: !!id });
+
+/** Roadmaps (F-012) */
+export const useAdminPaths = () => useQuery({ queryKey: keys.section("roadmaps"), queryFn: adminService.paths });
+export const useAdminPath = (id: string) =>
+  useQuery({ queryKey: keys.detail("roadmaps", id), queryFn: () => adminService.path(id), enabled: !!id });
 
 export const useAdminStudents = () => useQuery({ queryKey: keys.section("students"), queryFn: adminService.students });
 export const useAdminStudent = (id: string) => useQuery({ queryKey: keys.detail("students", id), queryFn: () => adminService.student(id) });
@@ -41,13 +48,14 @@ export const useAdminTicket = (id: string) => useQuery({ queryKey: keys.detail("
  * Every admin mutation refreshes all admin queries (lists, details, sidebar counts). Admin data is small
  * and only the queries on screen refetch, so this stays simple without going stale.
  */
-const useAdminMutation = <V, R>(mutationFn: (vars: V) => Promise<R>) => {
+const useAdminMutation = <V, R>(mutationFn: (vars: V) => Promise<R>, alsoRefresh?: readonly unknown[]) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: () => {
       // not awaited: callers can navigate away (e.g. after a delete) without refetching the old detail first
       void qc.invalidateQueries({ queryKey: keys.all });
+      if (alsoRefresh) void qc.invalidateQueries({ queryKey: alsoRefresh });
     },
   });
 };
@@ -59,6 +67,16 @@ export const useSaveCourse = () =>
 export const useUpdateCourse = () =>
   useAdminMutation(({ id, patch }: { id: string; patch: AdminCoursePatch }) => adminService.updateCourse(id, patch));
 export const useDeleteCourse = () => useAdminMutation((id: string) => adminService.deleteCourse(id));
+
+/* roadmap changes also refresh the learner-facing /paths queries */
+export const useCreatePath = () =>
+  useAdminMutation(
+    ({ path, status }: { path: RoadmapDraftValues; status: RoadmapStatus }) => adminService.createPath(path, status),
+    queryKeys.paths.all
+  );
+export const useUpdatePath = () =>
+  useAdminMutation(({ id, patch }: { id: string; patch: AdminPathPatch }) => adminService.updatePath(id, patch), queryKeys.paths.all);
+export const useDeletePath = () => useAdminMutation((id: string) => adminService.deletePath(id), queryKeys.paths.all);
 
 export const useAddStudent = () => useAdminMutation((values: AddStudentValues) => adminService.addStudent(values));
 export const useSetStudentStatus = () =>

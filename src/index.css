@@ -580,3 +580,160 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* ---------------- Student ID card (F-011) ---------------- */
+
+/* turn-in when the preview flips between front and back */
+@keyframes sid-flip {
+  from {
+    transform: rotateY(-90deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+.sid-flip {
+  animation: sid-flip 0.32s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sid-flip {
+    animation: none;
+  }
+}
+
+/* The full-size copy of both faces (PNG source + print source) lives off-screen. Each face is 1013 × 638 px = CR80 at 300 dpi. */
+.sid-sheet-wrap {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  pointer-events: none;
+}
+.sid-sheet {
+  display: flex;
+  width: max-content;
+  gap: 40px;
+  padding: 40px;
+}
+.sid-sheet .sid-face {
+  width: 1013px;
+  flex: none;
+}
+
+/* Print: only the two faces, at real card size (85.6 × 53.98 mm), true colours */
+@media print {
+  /* the hidden page still takes up room: clip it so the card prints on one sheet */
+  html:has(.sid-sheet),
+  body:has(.sid-sheet) {
+    height: 100%;
+    overflow: hidden;
+  }
+  body:has(.sid-sheet) * {
+    visibility: hidden;
+  }
+  body:has(.sid-sheet) .sid-sheet,
+  body:has(.sid-sheet) .sid-sheet * {
+    visibility: visible;
+  }
+  body:has(.sid-sheet) .sid-sheet {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    padding: 0;
+    gap: 10mm;
+    align-items: center;
+    justify-content: center;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.sid-sheet) .sid-sheet .sid-face {
+    width: 85.6mm;
+  }
+}
+
+/* ---------------- Roadmap canvas (F-012, @xyflow/react) ---------------- */
+
+/* the library follows color-scheme; the app's theme is the data-theme attribute */
+.roadmap-flow {
+  color-scheme: light;
+  --xy-background-color: var(--surface2);
+  --xy-background-pattern-color: var(--line);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface2);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-color-hover: var(--brand-text);
+  --xy-controls-button-border-color: var(--line);
+  --xy-controls-box-shadow: var(--shadow);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: rgba(5, 13, 26, 0.08);
+  --xy-minimap-node-background-color: var(--line);
+  --xy-attribution-background-color: transparent;
+  --xy-edge-stroke: var(--soft);
+  --xy-handle-background-color: var(--brand-text);
+  --xy-handle-border-color: var(--surface);
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+}
+[data-theme="dark"] .roadmap-flow {
+  color-scheme: dark;
+  --xy-minimap-mask-background-color: rgba(0, 0, 0, 0.35);
+}
+.roadmap-flow .react-flow__controls {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.roadmap-flow .react-flow__controls-button {
+  width: 34px;
+  height: 34px;
+}
+.roadmap-flow .react-flow__node {
+  /* our card draws its own border, background and focus ring */
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* editor (F-012): big enough connection dots; green / red while a link is being dropped */
+.roadmap-editor .react-flow__handle.roadmap-handle {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+}
+.roadmap-editor .react-flow__handle.roadmap-handle.valid {
+  background: var(--success-text);
+}
+.roadmap-editor .react-flow__node.selected:focus-visible {
+  outline: none;
+}
+.roadmap-flow .react-flow__attribution a {
+  color: var(--soft);
+}
+
+/* node drawer (F-012): slides in from the right, or up from the bottom on phones */
+@keyframes drawer-in-right {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes drawer-in-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.drawer-in {
+  animation: drawer-in-right 0.22s ease-out;
+}
+@media (max-width: 639px) {
+  .drawer-in {
+    animation-name: drawer-in-up;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-in {
+    animation: none;
+  }
+}
