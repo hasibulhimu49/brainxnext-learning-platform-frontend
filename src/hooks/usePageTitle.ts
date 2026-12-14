@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 export const SITE_NAME = "BrainXNext";
-export const HOME_TITLE = "BrainXNext — Learn · Build · Grow";
+export const HOME_TITLE = "BrainXNext — Think Beyond. Build What's Next.";
 
 /** "Pricing" → "Pricing · BrainXNext"; no title → the home title. */
 export const formatPageTitle = (title?: string) => (title ? `${title} · ${SITE_NAME}` : HOME_TITLE);
