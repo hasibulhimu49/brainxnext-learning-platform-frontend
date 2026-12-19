@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { roadmaps } from "@/api/mock/db/paths";
 import { authService } from "@/services/authService";
 import { useAuthStore } from "@/stores/authStore";
 import { renderWithProviders } from "@/test/render";
@@ -134,5 +135,52 @@ describe("<PathDetail /> skill tree (F-012)", () => {
     // guests see the checklist, without ticks
     expect(within(drawer).getByRole("button", { name: "Control flow" })).toBeInTheDocument();
     expect(within(drawer).queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+});
+
+describe("career information (F-014)", () => {
+  it("/paths points to the career quiz", async () => {
+    renderWithProviders(<Paths />, { route: "/paths" });
+    expect(await screen.findByRole("link", { name: /Take the 2-minute quiz/ })).toHaveAttribute("href", "/paths/find");
+  });
+
+  it("a roadmap page shows what the job is like; salary only with its source", async () => {
+    renderWithProviders(<PathDetail />, { route: "/paths/backend-developer", path: "/paths/:pathId" });
+    const card = await screen.findByRole("region", { name: "What the job is like" });
+    expect(within(card).getByText("High demand")).toBeInTheDocument();
+    expect(within(card).getByText("Office · Remote · Freelance")).toBeInTheDocument();
+    expect(within(card).getByText("8 – 12 months")).toBeInTheDocument();
+    // the seeds carry sample salaries, labelled as such
+    expect(within(card).getByText("৳25,000 – ৳40,000")).toBeInTheDocument();
+    expect(within(card).getByText("Source: Sample figures for the demo, not real market data")).toBeInTheDocument();
+  });
+
+  it("shows salary ranges with their source, and hides the card when there is nothing to show", async () => {
+    roadmaps.update(
+      (p) => p.id === "backend-developer",
+      (p) => ({
+        ...p,
+        career: p.career && {
+          ...p.career,
+          salary: { fresher: { min: 30000, max: 45000 }, mid: null, senior: { min: 150000, max: 150000 } },
+          salarySource: "Team survey 2026",
+        },
+      })
+    );
+    roadmaps.update(
+      (p) => p.id === "product-designer",
+      (p) => ({ ...p, career: null })
+    );
+    const { unmount } = renderWithProviders(<PathDetail />, { route: "/paths/backend-developer", path: "/paths/:pathId" });
+    const card = await screen.findByRole("region", { name: "What the job is like" });
+    expect(within(card).getByText("৳30,000 – ৳45,000")).toBeInTheDocument();
+    expect(within(card).getByText("৳1,50,000")).toBeInTheDocument();
+    expect(within(card).queryByText("Mid level")).not.toBeInTheDocument();
+    expect(within(card).getByText("Source: Team survey 2026")).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(<PathDetail />, { route: "/paths/product-designer", path: "/paths/:pathId" });
+    expect(await screen.findByRole("heading", { name: "Product Designer" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "What the job is like" })).not.toBeInTheDocument();
   });
 });

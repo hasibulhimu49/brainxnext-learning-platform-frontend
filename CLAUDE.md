@@ -57,6 +57,7 @@ Current owners:
 - `src/stores/uiStore.ts` — theme (persisted as `bx-theme`; `index.html` applies it before first paint).
 - Page-local UI state (tabs, accordions, filters) stays in component state.
 - `src/stores/shopStore.ts` — wishlist and cart course ids (persisted as `bx-shop`, F-004). Client-only until the backend has a wishlist/cart API; course data and ownership still come from queries (`src/hooks/useCart.ts`).
+- `src/stores/careerStore.ts` — career goal roadmap id, hours a week and last quiz answers (persisted as `bx-career`, F-015). Client-only until the backend has an endpoint; reset on sign-out. Roadmaps and progress still come from queries (`src/hooks/useCareerPlan.ts`).
 
 ## 5. Components
 
@@ -115,12 +116,12 @@ src/
   api/          client.ts (Axios), upload.ts (file PUT to the video host), envelope.ts, config.ts, mock/ (adapter, host, http, routes/, db/ incl. curricula)
   services/     endpoint functions (only place besides api/ that talks to the client)
   queries/      TanStack Query hooks + keys
-  stores/       Zustand stores (auth, ui, shop)
+  stores/       Zustand stores (auth, ui, shop, career)
   schemas/      Zod schemas + form value types
   types/        domain types (API contracts)
   constants/    UI copy/config that is not server data
-  hooks/        shared hooks (useCart, useWalletCheckout, usePathSteps, useRoadmap, usePageTitle, useTheme)
-  lib/          pure helpers (utils, dates, billing, lessons, csv, admin, image, studentId, roadmap, video, queryClient)
+  hooks/        shared hooks (useCart, useWalletCheckout, usePathSteps, useRoadmap, useCareerPlan, usePageTitle, useTheme)
+  lib/          pure helpers (utils, dates, billing, lessons, csv, admin, image, studentId, roadmap, career, careerMatch, careerPlan, video, queryClient)
   components/
     ui/         shadcn primitives
     common/     app-wide pieces (Navbar, Footer, Icon, QueryStatus, FormFeedback, …)

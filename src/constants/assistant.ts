@@ -11,6 +11,7 @@ export const ASSISTANT_STARTERS = [
   "What do I get with Pro?",
   "Is there a promo code?",
   "How do refunds work?",
+  "Help me choose a career",
 ];
 
 /** Extra starter while a lesson is open in the player. */

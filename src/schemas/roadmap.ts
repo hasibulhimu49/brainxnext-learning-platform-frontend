@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAREER_DEMANDS, CAREER_LIMITS, CAREER_TRAITS, WORK_MODES } from "@/constants/career";
 import { ROADMAP_LIMITS, ROADMAP_THEMES } from "@/constants/roadmap";
 import { hasCycle } from "@/lib/roadmap";
 import { isVideoLink, VIDEO_LINK_MESSAGE } from "./course";
@@ -9,6 +10,72 @@ import { isVideoLink, VIDEO_LINK_MESSAGE } from "./course";
  */
 
 export const ROADMAP_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
+
+/* ---------------- career information (F-014) ---------------- */
+
+const wholeNumber = (max: number) =>
+  z.number({ error: "Enter a whole number" }).int("Enter a whole number").min(0, "Can't be negative").max(max, "That number is too large");
+
+const range = (max: number) =>
+  z.object({ min: wholeNumber(max), max: wholeNumber(max) }).refine((r) => r.min <= r.max, "The minimum is above the maximum");
+
+const noRepeats = <T>(list: readonly T[]) => new Set(list).size === list.length;
+
+const interviewQuestionSchema = z.object({
+  id: z.string().min(1).max(80),
+  question: z.string().trim().max(CAREER_LIMITS.question, "Keep the question under 200 characters"),
+  points: z
+    .array(z.string().trim().max(CAREER_LIMITS.point, "Keep each point under 160 characters"))
+    .max(CAREER_LIMITS.points, `Up to ${CAREER_LIMITS.points} key points`),
+});
+
+export const careerSchema = z.object({
+  dayToDay: z.string().trim().max(CAREER_LIMITS.dayToDay, "Keep this under 600 characters"),
+  demand: z.enum(CAREER_DEMANDS).nullable(),
+  workModes: z.array(z.enum(WORK_MODES)).refine(noRepeats, "Each way of working once"),
+  jobReadyMonths: range(CAREER_LIMITS.months).nullable(),
+  salary: z.object({
+    fresher: range(CAREER_LIMITS.salary).nullable(),
+    mid: range(CAREER_LIMITS.salary).nullable(),
+    senior: range(CAREER_LIMITS.salary).nullable(),
+  }),
+  salarySource: z.string().trim().max(CAREER_LIMITS.salarySource, "Keep the source under 160 characters"),
+  traits: z
+    .array(z.enum(CAREER_TRAITS))
+    .max(CAREER_LIMITS.traits, `Pick up to ${CAREER_LIMITS.traits} traits`)
+    .refine(noRepeats, "Each trait once"),
+  /** F-015 */
+  interview: z
+    .array(interviewQuestionSchema)
+    .max(CAREER_LIMITS.questions, `Up to ${CAREER_LIMITS.questions} questions`)
+    .refine((qs) => noRepeats(qs.map((q) => q.id)), "Two questions share an id"),
+});
+
+export type CareerValues = z.infer<typeof careerSchema>;
+
+export const emptyCareer = (): CareerValues => ({
+  dayToDay: "",
+  demand: null,
+  workModes: [],
+  jobReadyMonths: null,
+  salary: { fresher: null, mid: null, senior: null },
+  salarySource: "",
+  traits: [],
+  interview: [],
+});
+
+const hasSalary = (c: CareerValues) => !!(c.salary.fresher ?? c.salary.mid ?? c.salary.senior);
+
+/** Nothing filled in: stored as null, so the roadmap page shows no career card. */
+export const isBlankCareer = (c: CareerValues) =>
+  !c.dayToDay &&
+  !c.demand &&
+  !c.workModes.length &&
+  !c.jobReadyMonths &&
+  !hasSalary(c) &&
+  !c.salarySource &&
+  !c.traits.length &&
+  !c.interview.length;
 
 /** The roadmap's own fields (the form in the editor). */
 export const roadmapDetailsSchema = z.object({
@@ -21,6 +88,8 @@ export const roadmapDetailsSchema = z.object({
   outcomes: z
     .array(z.string().trim().max(120, "Keep each outcome under 120 characters"))
     .max(ROADMAP_LIMITS.outcomes, `Up to ${ROADMAP_LIMITS.outcomes} outcomes`),
+  /** F-014; the editor always holds an object (blank when not filled in) */
+  career: careerSchema.nullable(),
 });
 
 export type RoadmapDetailsValues = z.infer<typeof roadmapDetailsSchema>;
@@ -57,6 +126,11 @@ const nodeSchema = z.object({
 const edgeSchema = z.object({ id: z.string().min(1), from: z.string().min(1), to: z.string().min(1) });
 
 const graphShape = roadmapDetailsSchema.extend({
+  /** older payloads have none; a blank one is saved as null */
+  career: careerSchema
+    .nullable()
+    .default(null)
+    .transform((c) => (c && isBlankCareer(c) ? null : c)),
   nodes: z.array(nodeSchema).max(ROADMAP_LIMITS.nodes, `Up to ${ROADMAP_LIMITS.nodes} topics`),
   edges: z.array(edgeSchema).max(ROADMAP_LIMITS.edges, `Up to ${ROADMAP_LIMITS.edges} links`),
 });
@@ -107,6 +181,15 @@ export const roadmapPublishSchema = graphShape.superRefine((v, ctx) => {
   if (!v.title) ctx.addIssue({ code: "custom", message: "Add a title", path: ["title"] });
   if (!v.tagline) ctx.addIssue({ code: "custom", message: "Add a tagline", path: ["tagline"] });
   if (!v.nodes.length) ctx.addIssue({ code: "custom", message: "Add at least one topic", path: ["nodes"] });
+  // salary figures are only shown with where they come from
+  if (v.career && hasSalary(v.career) && !v.career.salarySource)
+    ctx.addIssue({ code: "custom", message: "Add where the salary figures come from", path: ["career", "salarySource"] });
+  // every practice question needs its text and at least one key point
+  v.career?.interview.forEach((q, i) => {
+    const at = ["career", "interview", i];
+    if (!q.question) ctx.addIssue({ code: "custom", message: "Write the question", path: [...at, "question"] });
+    if (!q.points.some(Boolean)) ctx.addIssue({ code: "custom", message: "Add at least one key point", path: [...at, "points"] });
+  });
   v.nodes.forEach((n, i) => {
     if (!n.title) ctx.addIssue({ code: "custom", message: "Give this topic a title", path: ["nodes", i, "title"] });
     n.subtopics.forEach((s, j) => {
@@ -123,4 +206,5 @@ export const defaultRoadmapDetails = (): RoadmapDetailsValues => ({
   grad: ROADMAP_THEMES[0].grad,
   level: "Beginner",
   outcomes: [],
+  career: emptyCareer(),
 });

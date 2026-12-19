@@ -2,7 +2,15 @@ import { lessonIdsOf } from "./curricula";
 import { createCollection } from "./store";
 import type { RoadmapDraftValues } from "@/schemas/roadmap";
 import type { AdminPathDetail, AdminPathRow } from "@/types/admin";
-import type { LearningPath, RoadmapEdge, RoadmapNode, RoadmapStatus, RoadmapSubtopic } from "@/types/path";
+import type {
+  CareerProfile,
+  InterviewQuestion,
+  LearningPath,
+  RoadmapEdge,
+  RoadmapNode,
+  RoadmapStatus,
+  RoadmapSubtopic,
+} from "@/types/path";
 
 const g = (a: string, b: string) => `linear-gradient(135deg,${a},${b})`;
 
@@ -58,7 +66,7 @@ const graph = (pathId: string, rows: Seed[], subs: SubSeed[] = []): { nodes: Roa
 const SEEDED_AT = "2026-11-26T09:00:00.000Z";
 
 /** Career roadmaps (F-008), as prerequisite graphs since F-012. All seeded roadmaps are published. */
-export const SEED_PATHS = (): LearningPath[] => [
+const seedRoadmaps = (): Omit<LearningPath, "career">[] => [
   {
     id: "backend-developer",
     title: "Backend Developer",
@@ -265,7 +273,263 @@ export const SEED_PATHS = (): LearningPath[] => [
   },
 ];
 
-export const roadmaps = createCollection<LearningPath>("bxn-mock-paths", SEED_PATHS);
+/** Interview practice questions of the seeded roadmaps (F-015): common, general questions for each job. */
+const interview = (pathId: string, rows: [question: string, points: string[]][]): InterviewQuestion[] =>
+  rows.map(([question, points], i) => ({ id: `${pathId}.q${i + 1}`, question, points }));
+
+const SEED_INTERVIEWS: Record<string, InterviewQuestion[]> = {
+  "backend-developer": interview("backend-developer", [
+    [
+      "What happens, step by step, when a client calls your REST API?",
+      [
+        "DNS and connection (TCP / TLS)",
+        "Routing to a handler",
+        "Validation and business logic",
+        "Database call",
+        "Status code and response body",
+      ],
+    ],
+    [
+      "What is the difference between PUT and PATCH?",
+      ["PUT replaces the whole resource", "PATCH changes only the fields sent", "PUT is idempotent; PATCH may not be"],
+    ],
+    [
+      "How would you find and fix a slow SQL query?",
+      [
+        "Measure first (EXPLAIN / query plan)",
+        "Add or fix an index",
+        "Avoid N+1 queries",
+        "Select only the columns needed",
+        "Check the fix with the same measurement",
+      ],
+    ],
+    [
+      "Explain generics in Java and why they are useful.",
+      [
+        "Type safety at compile time",
+        "No casts in calling code",
+        "One class or method for many types",
+        "Wildcards: extends to read, super to write (PECS)",
+      ],
+    ],
+    [
+      "How do you keep a pull request easy to review?",
+      ["Small and focused on one change", "Clear title and description of the why", "Tests included", "Clean commit history"],
+    ],
+    [
+      "What is a database transaction, and when do you need one?",
+      [
+        "All-or-nothing group of changes",
+        "ACID properties",
+        "Example: moving money between two accounts",
+        "Isolation levels affect what others see",
+      ],
+    ],
+    [
+      "Tell me about a bug you fixed that you are proud of.",
+      ["Situation and impact", "How you found the cause", "The fix and how you tested it", "What you changed so it doesn't happen again"],
+    ],
+  ]),
+  "data-analyst": interview("data-analyst", [
+    [
+      "What is the difference between WHERE and HAVING?",
+      ["WHERE filters rows before grouping", "HAVING filters groups after aggregation", "HAVING can use aggregates like COUNT or SUM"],
+    ],
+    [
+      "How do you handle missing values in a dataset?",
+      ["Find out why they are missing", "Drop, fill or flag depending on the cause", "Check the effect on results", "Document the choice"],
+    ],
+    [
+      "Sales dropped 20% last week. How would you investigate?",
+      [
+        "Check the data is correct first",
+        "Break down by segment, channel and region",
+        "Compare with the same period before",
+        "Look for outside events or releases",
+        "Share findings with a clear next step",
+      ],
+    ],
+    [
+      "When would you use a bar chart instead of a line chart?",
+      ["Bars compare categories", "Lines show change over time", "Start bar axes at zero", "Keep it simple and labelled"],
+    ],
+    [
+      "Explain an A/B test to someone who isn't technical.",
+      [
+        "Two versions shown to random groups",
+        "One clear success measure",
+        "Enough people and time before deciding",
+        "Difference must be bigger than chance",
+      ],
+    ],
+    [
+      "What is the difference between a LEFT JOIN and an INNER JOIN?",
+      ["INNER keeps only matching rows", "LEFT keeps every row of the left table", "Non-matches become NULL"],
+    ],
+  ]),
+  "ai-engineer": interview("ai-engineer", [
+    [
+      "What is overfitting, and how do you prevent it?",
+      [
+        "Model learns noise in the training data",
+        "Good on training, poor on new data",
+        "Use validation or cross-validation",
+        "Regularisation, simpler models, more data",
+      ],
+    ],
+    [
+      "How do you evaluate an LLM feature before shipping it?",
+      ["A test set of real examples", "Clear pass / fail criteria", "Automatic checks plus human review", "Track cost and latency too"],
+    ],
+    [
+      "Explain precision and recall with an example.",
+      [
+        "Precision: of the flagged, how many are right",
+        "Recall: of the real cases, how many were found",
+        "Trade-off depends on the cost of each mistake",
+      ],
+    ],
+    [
+      "How would you make a model's answers use your company's own documents?",
+      [
+        "Retrieval: search the documents for each question",
+        "Put the relevant passages in the prompt",
+        "Chunking and embeddings",
+        "Cite sources and handle no-answer cases",
+      ],
+    ],
+    [
+      "Why split data into training, validation and test sets?",
+      ["Train on one part", "Tune choices on validation", "Report on unseen test data", "Avoid leaking test data into training"],
+    ],
+    [
+      "A prompt works 80% of the time. How do you improve it?",
+      [
+        "Collect the failures",
+        "Give clearer instructions and examples",
+        "Constrain the output format",
+        "Re-test on the same set to measure the change",
+      ],
+    ],
+  ]),
+  "product-designer": interview("product-designer", [
+    [
+      "Walk me through your design process.",
+      [
+        "Understand the problem and the users",
+        "Explore options and sketch",
+        "Prototype and test with users",
+        "Iterate and hand off",
+        "Measure after launch",
+      ],
+    ],
+    [
+      "How do you run a user interview?",
+      [
+        "Clear goal for the session",
+        "Open questions, not leading ones",
+        "Ask about past behaviour, not wishes",
+        "Take notes and look for patterns across interviews",
+      ],
+    ],
+    [
+      "What is a design system, and why use one?",
+      [
+        "Shared components and tokens",
+        "Consistency across screens",
+        "Faster design and development",
+        "Documented rules for when to use what",
+      ],
+    ],
+    [
+      "How do you design for accessibility?",
+      ["Enough colour contrast", "Keyboard access and visible focus", "Labels and readable text sizes", "Don't rely on colour alone"],
+    ],
+    [
+      "A developer says your design is too hard to build. What do you do?",
+      ["Understand the constraint", "Find what matters most to users", "Offer a simpler version", "Agree on a plan together"],
+    ],
+    [
+      "How do you know a design worked after launch?",
+      ["Define success measures up front", "Look at usage data", "Talk to users again", "Plan the next iteration"],
+    ],
+  ]),
+};
+
+/** Seeded salaries are made-up demo numbers, and the source says so; admins replace them with real figures. */
+const SAMPLE_SALARY_SOURCE = "Sample figures for the demo, not real market data";
+
+/**
+ * Career information of the seeded roadmaps (F-014). Demand and months to job-ready are editorial
+ * estimates to be confirmed; salaries are sample figures (labelled as such) until real ones are provided.
+ */
+const SEED_CAREERS: Record<string, Omit<CareerProfile, "interview">> = {
+  "backend-developer": {
+    dayToDay:
+      "You build the part of an app that users don't see: APIs, business logic and databases. A typical day mixes writing and reviewing code, fixing bugs, and agreeing with frontend developers on what the API returns.",
+    demand: "high",
+    workModes: ["office", "remote", "freelance"],
+    jobReadyMonths: { min: 8, max: 12 },
+    salary: {
+      fresher: { min: 25_000, max: 40_000 },
+      mid: { min: 60_000, max: 120_000 },
+      senior: { min: 150_000, max: 300_000 },
+    },
+    salarySource: SAMPLE_SALARY_SOURCE,
+    traits: ["logic", "build"],
+  },
+  "data-analyst": {
+    dayToDay:
+      "You turn raw data into answers. You clean tables, write SQL, build charts and dashboards, and explain what the numbers mean to the people who make decisions.",
+    demand: "growing",
+    workModes: ["office", "remote"],
+    jobReadyMonths: { min: 6, max: 9 },
+    salary: {
+      fresher: { min: 25_000, max: 35_000 },
+      mid: { min: 50_000, max: 90_000 },
+      senior: { min: 120_000, max: 200_000 },
+    },
+    salarySource: SAMPLE_SALARY_SOURCE,
+    traits: ["data", "people"],
+  },
+  "ai-engineer": {
+    dayToDay:
+      "You build products that use machine learning and language models: preparing data, choosing and evaluating models, writing prompts and wiring models into real applications. Much of the work is experimenting and measuring.",
+    demand: "growing",
+    workModes: ["office", "remote"],
+    jobReadyMonths: { min: 10, max: 15 },
+    salary: {
+      fresher: { min: 35_000, max: 60_000 },
+      mid: { min: 80_000, max: 150_000 },
+      senior: { min: 200_000, max: 350_000 },
+    },
+    salarySource: SAMPLE_SALARY_SOURCE,
+    traits: ["research", "data", "build"],
+  },
+  "product-designer": {
+    dayToDay:
+      "You decide how a product looks and works. You talk to users, sketch flows, design screens, keep a design system consistent and work closely with developers to ship it.",
+    demand: "steady",
+    workModes: ["office", "remote", "freelance"],
+    jobReadyMonths: { min: 6, max: 10 },
+    salary: {
+      fresher: { min: 25_000, max: 40_000 },
+      mid: { min: 50_000, max: 100_000 },
+      senior: { min: 120_000, max: 250_000 },
+    },
+    salarySource: SAMPLE_SALARY_SOURCE,
+    traits: ["visual", "people"],
+  },
+};
+
+export const SEED_PATHS = (): LearningPath[] =>
+  seedRoadmaps().map((p) => {
+    const career = SEED_CAREERS[p.id];
+    return { ...p, career: career ? { ...career, interview: SEED_INTERVIEWS[p.id] ?? [] } : null };
+  });
+
+/** v2 (F-015): the seeds gained career info, interview questions and sample salaries; older demo edits start over. */
+export const roadmaps = createCollection<LearningPath>("bxn-mock-paths-v2", SEED_PATHS);
 
 /** A node as older versions stored it: no `subtopics`, or sub-topics as their own nodes (`kind: "subtopic"`). */
 type StoredNode = Omit<RoadmapNode, "subtopics"> & {
@@ -274,12 +538,24 @@ type StoredNode = Omit<RoadmapNode, "subtopics"> & {
   parentId?: string | null;
 };
 
+/**
+ * Career info of a stored roadmap. Stored before F-014 (no `career` key): a seeded roadmap gets its seed;
+ * stored before F-015 (no `interview`): a seeded roadmap gets its seeded questions. An explicit null stays null.
+ */
+const normalizeCareer = (id: string, c: (Omit<CareerProfile, "interview"> & { interview?: InterviewQuestion[] }) | null | undefined) => {
+  const seed = SEED_PATHS().find((p) => p.id === id)?.career ?? null;
+  if (c === undefined) return seed;
+  return c ? { ...c, interview: c.interview ?? seed?.interview ?? [] } : null;
+};
+
 /** Bring stored roadmaps to the current shape: old sub-topic nodes fold into their topic's list, top to bottom. */
 const normalize = (p: LearningPath): LearningPath => {
   const stored: StoredNode[] = p.nodes;
   const folded = stored.filter((n) => n.kind === "subtopic" && n.parentId).sort((a, b) => a.y - b.y || a.x - b.x);
   return {
     ...p,
+    // stored before F-014 (no career) or F-015 (no interview questions)
+    career: normalizeCareer(p.id, (p as Partial<LearningPath>).career),
     nodes: stored
       .filter((n) => n.kind !== "subtopic")
       .map(({ kind: _kind, parentId: _parentId, subtopics, ...n }) => ({
@@ -346,6 +622,7 @@ export const draftOf = (p: LearningPath): RoadmapDraftValues => ({
   grad: p.grad,
   level: p.level,
   outcomes: p.outcomes,
+  career: p.career,
   nodes: p.nodes,
   edges: p.edges,
 });
@@ -372,11 +649,14 @@ const slugify = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 48) || "roadmap";
 
-/** A new roadmap; its id is the slug of its title (made unique). */
+/** Ids that are routes of their own under /paths (F-014: /paths/find). */
+const RESERVED_IDS = new Set(["find"]);
+
+/** A new roadmap; its id is the slug of its title (made unique, never a reserved one). */
 export const createPath = (draft: RoadmapDraftValues, status: RoadmapStatus): LearningPath => {
   const base = slugify(draft.title);
   let id = base;
-  for (let i = 2; findPath(id); i++) id = `${base}-${i}`;
+  for (let i = 2; findPath(id) || RESERVED_IDS.has(id); i++) id = `${base}-${i}`;
   const path: LearningPath = { id, ...draft, status, updatedAt: new Date().toISOString() };
   roadmaps.add(path);
   return path;

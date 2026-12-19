@@ -28,6 +28,9 @@ const Wishlist = lazy(() => import("@/pages/shop/Wishlist"));
 const Cart = lazy(() => import("@/pages/shop/Cart"));
 const Paths = lazy(() => import("@/pages/paths/Paths"));
 const PathDetail = lazy(() => import("@/pages/paths/PathDetail"));
+const CareerFinder = lazy(() => import("@/pages/paths/CareerFinder"));
+const PathPlan = lazy(() => import("@/pages/paths/PathPlan"));
+const InterviewPractice = lazy(() => import("@/pages/paths/InterviewPractice"));
 
 /* Signed-in area */
 const Dashboard = lazy(() => import("@/pages/dashboard/Dashboard"));
@@ -101,7 +104,10 @@ const AppRoutes = () => (
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="cart" element={<Cart />} />
         <Route path="paths" element={<Paths />} />
+        <Route path="paths/find" element={<CareerFinder />} />
         <Route path="paths/:pathId" element={<PathDetail />} />
+        <Route path="paths/:pathId/plan" element={<PathPlan />} />
+        <Route path="paths/:pathId/interview" element={<InterviewPractice />} />
       </Route>
 
       {/* Signed-in area — guests are sent to /login?next=… */}

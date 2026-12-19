@@ -15,7 +15,7 @@ export interface PathStepView {
 }
 
 /** "6h" → 6 */
-const hoursOf = (c: Course) => Number.parseInt(c.hours, 10) || 0;
+export const hoursOf = (c: Pick<Course, "hours">) => Number.parseInt(c.hours, 10) || 0;
 
 /**
  * The courses a roadmap links to, in learning order, joined with the catalog and (when signed in) the

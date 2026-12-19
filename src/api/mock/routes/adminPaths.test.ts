@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { API_ERROR_CODES } from "@/api/envelope";
-import { setNodeMarked } from "@/api/mock/db/paths";
-import { defaultRoadmapDetails, type RoadmapDraftValues } from "@/schemas/roadmap";
+import { roadmaps, setNodeMarked } from "@/api/mock/db/paths";
+import { defaultRoadmapDetails, emptyCareer, type RoadmapDraftValues } from "@/schemas/roadmap";
 import { adminService } from "@/services/adminService";
 import { authService } from "@/services/authService";
 import { pathService } from "@/services/pathService";
 import { useAuthStore } from "@/stores/authStore";
-import type { RoadmapNode } from "@/types/path";
+import type { LearningPath, RoadmapNode } from "@/types/path";
 
 const loginAs = async (email: string, password: string) => useAuthStore.getState().setSession(await authService.login(email, password));
 const asAdmin = () => loginAs("admin@brainxnext.com", "admin12345");
@@ -68,6 +68,35 @@ describe("admin roadmaps API (F-012)", () => {
       await expect(pathService.detail(id)).resolves.toMatchObject({ title: "Cloud Engineer" });
       // the same title again gets its own id
       await expect(adminService.createPath(draft(), "draft")).resolves.toMatchObject({ id: "cloud-engineer-2" });
+    });
+
+    it("stores career information, and never gives a roadmap the id of /paths/find (F-014)", async () => {
+      const career = { ...emptyCareer(), dayToDay: "Run servers.", traits: ["build" as const] };
+      const { id } = await adminService.createPath(draft({ title: "Find", career }), "published");
+      expect(id).toBe("find-2");
+      await expect(pathService.detail(id)).resolves.toMatchObject({ career: { dayToDay: "Run servers.", traits: ["build"] } });
+      const blank = await adminService.createPath(draft({ title: "Blank", career: emptyCareer() }), "draft");
+      expect((await adminService.path(blank.id)).draft.career).toBeNull();
+    });
+
+    it("fills in seeded career info for roadmaps stored before F-014 / F-015; a cleared one stays empty", async () => {
+      roadmaps.update(
+        (p) => p.id === "data-analyst",
+        // an old stored roadmap has no `career` key at all
+        ({ career: _career, ...rest }) => rest as LearningPath
+      );
+      roadmaps.update(
+        (p) => p.id === "ai-engineer",
+        // stored before F-015: career without interview questions
+        (p) => ({ ...p, career: p.career && ({ ...p.career, interview: undefined } as unknown as typeof p.career) })
+      );
+      roadmaps.update(
+        (p) => p.id === "product-designer",
+        (p) => ({ ...p, career: null })
+      );
+      await expect(pathService.detail("data-analyst")).resolves.toMatchObject({ career: { demand: "growing" } });
+      expect((await pathService.detail("ai-engineer")).career?.interview.length).toBeGreaterThan(0);
+      await expect(pathService.detail("product-designer")).resolves.toMatchObject({ career: null });
     });
 
     it("saves an untitled draft but won't publish it", async () => {

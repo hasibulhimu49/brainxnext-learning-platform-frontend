@@ -10,6 +10,7 @@ import { resetMockQuizzes } from "@/api/mock/db/quizzes";
 import { resetMockUsers } from "@/api/mock/db/users";
 import { resetMockVideos } from "@/api/mock/db/videos";
 import { useAuthStore } from "@/stores/authStore";
+import { useCareerStore } from "@/stores/careerStore";
 import { useShopStore } from "@/stores/shopStore";
 
 // jsdom has no ResizeObserver; the roadmap canvas (@xyflow/react) needs one to mount
@@ -33,6 +34,7 @@ beforeEach(() => {
   resetMockVideos();
   useAuthStore.setState({ token: null, user: null, pendingEmail: null, remember: true, sessionExpired: false });
   useShopStore.setState({ wishlist: [], cart: [] });
+  useCareerStore.setState({ goal: null, hours: null, answers: [] });
 });
 
 afterEach(() => {

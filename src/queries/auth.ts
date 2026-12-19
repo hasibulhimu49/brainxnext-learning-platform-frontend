@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { API_ERROR_CODES, isApiError } from "@/api/envelope";
 import { authService } from "@/services/authService";
 import { useAuthStore } from "@/stores/authStore";
+import { useCareerStore } from "@/stores/careerStore";
 import { queryKeys } from "./keys";
 
 /** The auth mutations are the only writers of the session in the auth store. */
@@ -94,6 +95,8 @@ export const watchSessionChanges = (qc: QueryClient) =>
     const expired = state.sessionExpired && !prev.sessionExpired;
     const signedIn = !!state.token && !prev.token;
     if (expired || signedIn) removeUserScopedQueries(qc);
+    // the career goal belongs to the person who set it (F-015)
+    if (expired || (!state.token && !!prev.token)) useCareerStore.getState().reset();
   });
 
 /** Mounted once in App: finishes a logout after the navigation to "/" has committed, and clears another user's cache. */

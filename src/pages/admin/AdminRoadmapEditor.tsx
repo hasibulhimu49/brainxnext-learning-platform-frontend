@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ApiError, errorMessage } from "@/api/envelope";
 import EditorCard from "@/components/admin/course-editor/EditorCard";
+import CareerDetailsCard from "@/components/admin/roadmap-editor/CareerDetailsCard";
 import EditorCanvas from "@/components/admin/roadmap-editor/EditorCanvas";
 import NodePanel, { type SubtopicErrors, type TopicErrors } from "@/components/admin/roadmap-editor/NodePanel";
 import RoadmapDetailsCard from "@/components/admin/roadmap-editor/RoadmapDetailsCard";
@@ -23,6 +24,7 @@ import { plural } from "@/lib/utils";
 import { useAdminPath, useCreatePath, useUpdatePath } from "@/queries/admin";
 import {
   defaultRoadmapDetails,
+  emptyCareer,
   roadmapDetailsSchema,
   roadmapDraftSchema,
   roadmapPublishSchema,
@@ -60,6 +62,7 @@ const detailsOf = (d: RoadmapDraftValues): RoadmapDetailsValues => ({
   grad: d.grad,
   level: d.level,
   outcomes: d.outcomes,
+  career: d.career ?? emptyCareer(),
 });
 
 const EMPTY_GRAPH: Graph = { nodes: [], edges: [] };
@@ -138,6 +141,9 @@ const RoadmapEditor = ({ initial }: { initial?: AdminPathDetail }) => {
         }
       } else if (head === "nodes" || head === "edges") {
         tree ??= message;
+      } else if (head === "career") {
+        // nested, e.g. career.salary.fresher or career.salarySource
+        setError(path.join(".") as FieldPath<RoadmapDetailsValues>, { message });
       } else if (typeof head === "string" && DETAIL_FIELDS.has(head)) {
         setError(head as FieldPath<RoadmapDetailsValues>, { message });
       }
@@ -153,7 +159,12 @@ const RoadmapEditor = ({ initial }: { initial?: AdminPathDetail }) => {
     setTopicErrors({});
     setGraphError(null);
     const details = getValues();
-    const values = { ...details, outcomes: details.outcomes.map((o) => o.trim()).filter(Boolean), ...api.graph };
+    // blank lines in the multi-line fields are dropped
+    const career = details.career && {
+      ...details.career,
+      interview: details.career.interview.map((q) => ({ ...q, points: q.points.map((p) => p.trim()).filter(Boolean) })),
+    };
+    const values = { ...details, career, outcomes: details.outcomes.map((o) => o.trim()).filter(Boolean), ...api.graph };
     const result = (as === "published" ? roadmapPublishSchema : roadmapDraftSchema).safeParse(values);
     if (result.success) return result.data;
     showIssues(result.error.issues, values.nodes);
@@ -394,10 +405,13 @@ const RoadmapEditor = ({ initial }: { initial?: AdminPathDetail }) => {
           </div>
         </EditorCard>
 
+        <CareerDetailsCard control={control} register={register} errors={errors} />
+
         <div className="flex items-start gap-2.5 rounded-[18px] border border-line bg-surface2 px-4.5 py-4">
           <Icon name="checklist" size={17} className="mt-px text-brand" />
           <span className="text-xs leading-relaxed font-semibold text-muted">
-            To publish: a title, a tagline and at least one topic, every topic titled. Drafts save anytime and stay hidden from learners.
+            To publish: a title, a tagline and at least one topic, every topic titled, and a source for any salary figures. Drafts save
+            anytime and stay hidden from learners.
           </span>
         </div>
       </main>

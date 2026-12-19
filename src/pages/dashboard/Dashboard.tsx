@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "@/components/common/Icon";
 import { QueryStatus } from "@/components/common/QueryStatus";
+import CareerPathCard from "@/components/learner/CareerPathCard";
 import DashboardEmptyState from "@/components/learner/DashboardEmptyState";
 import EnrolledCourseRow from "@/components/learner/EnrolledCourseRow";
 import { courseCover } from "@/lib/utils";
@@ -53,6 +54,9 @@ const DashboardView = ({ data }: { data: DashboardData }) => {
         <div className="mx-auto grid max-w-310 grid-cols-1 items-start gap-6 min-[1001px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-6">
             {myCourses.length === 0 && <DashboardEmptyState />}
+
+            {/* Career goal (F-015) */}
+            <CareerPathCard />
 
             {/* Continue learning */}
             {current && (

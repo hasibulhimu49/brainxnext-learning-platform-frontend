@@ -5,10 +5,13 @@ import { API_ERROR_CODES, isApiError } from "@/api/envelope";
 import HeroBand from "@/components/common/HeroBand";
 import Icon from "@/components/common/Icon";
 import { LoadingState, QueryStatus } from "@/components/common/QueryStatus";
+import CareerCard from "@/components/roadmap/CareerCard";
+import GoalCard from "@/components/roadmap/GoalCard";
 import NodeDrawer from "@/components/roadmap/NodeDrawer";
 import RoadmapLegend from "@/components/roadmap/RoadmapLegend";
 import RoadmapList from "@/components/roadmap/RoadmapList";
 import { usePathSteps } from "@/hooks/usePathSteps";
+import { hasCareerInfo } from "@/lib/career";
 import { useRoadmap } from "@/hooks/useRoadmap";
 import usePageTitle from "@/hooks/usePageTitle";
 import { cn, formatTaka, plural } from "@/lib/utils";
@@ -99,12 +102,19 @@ const PathView = ({ path }: { path: LearningPath }) => {
       </HeroBand>
 
       <section className="bg-page px-4.5 pt-12 pb-22 sm:px-6">
+        {/* above the career card, so it stays the first thing on the page */}
+        <div className="mx-auto mb-4 max-w-310">
+          <Link to="/paths" className="inline-flex w-max items-center gap-1 text-[13px] font-bold text-soft hover:text-brand">
+            <Icon name="arrow_back" size={16} />
+            All roadmaps
+          </Link>
+        </div>
+        <div className="mx-auto mb-10 flex max-w-310 flex-col gap-5">
+          {hasCareerInfo(path.career) && <CareerCard career={path.career} />}
+          <GoalCard path={path} />
+        </div>
         <div className="mx-auto grid max-w-310 grid-cols-1 items-start gap-8 min-[1001px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-4">
-            <Link to="/paths" className="inline-flex w-max items-center gap-1 text-[13px] font-bold text-soft hover:text-brand">
-              <Icon name="arrow_back" size={16} />
-              All roadmaps
-            </Link>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="m-0 font-display text-xl font-extrabold text-ink">The roadmap</h2>
               <ViewToggle view={view} onChange={setView} />

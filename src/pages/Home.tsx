@@ -4,6 +4,7 @@ import heroImg from "@/assets/images/hero-study.webp";
 import Icon from "@/components/common/Icon";
 import { QueryStatus } from "@/components/common/QueryStatus";
 import SectionHeading from "@/components/common/SectionHeading";
+import CareerHelpSection from "@/components/marketing/CareerHelpSection";
 import CourseCard from "@/components/course/CourseCard";
 import PricingCard from "@/components/marketing/PricingCard";
 import { planCards } from "@/components/marketing/planCards";
@@ -263,6 +264,9 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* ---------------- Career Compass (F-015) ---------------- */}
+      <CareerHelpSection />
 
       {/* ---------------- Notes ---------------- */}
       <section id="notes" className="hero-band px-4.5 py-14 sm:px-6 sm:py-22">

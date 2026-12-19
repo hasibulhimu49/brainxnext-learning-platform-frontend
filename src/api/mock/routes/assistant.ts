@@ -63,6 +63,23 @@ const lessonContext = (courseId: string, lessonId: string): string | undefined =
 export const answer = (question: string, ctx: { courseId?: string; lessonId?: string } = {}): AssistantReply => {
   const q = question.toLowerCase();
 
+  // F-015: someone in distress gets a gentle answer first. The demo assistant is not a counsellor and says so.
+  if (/suicid|kill myself|end my life|self.?harm|hurt myself/.test(q)) {
+    return {
+      text: "I'm really sorry you're feeling this way. I'm only a study assistant, so I can't give you the help you deserve, but please don't stay alone with this. If you might hurt yourself, call 999 (Bangladesh emergency) now, or go to someone you trust: a friend, family member or teacher.",
+      links: [{ label: "Contact our team", to: "/support" }],
+    };
+  }
+  if (/depress|hopeless|anxious|anxiety|stressed|worthless|give up|can'?t cope|overwhelmed/.test(q)) {
+    return {
+      text: "That sounds heavy, and many students feel this way, especially in final year. I'm a study assistant, not a counsellor, so please talk to someone you trust or a mental-health professional if it keeps weighing on you. If it's about your career, one small step can help: the 2-minute career quiz suggests a direction, and a roadmap breaks it into weeks.",
+      links: [
+        { label: "Take the career quiz", to: "/paths/find" },
+        { label: "Contact our team", to: "/support" },
+      ],
+    };
+  }
+
   if (/^(hi|hello|hey|salam|assalam|hlw)\b/.test(q)) {
     return {
       text: "Hi! I'm Next AI, BrainXNext's study assistant. Ask me which course to start, what Pro includes, how payments or refunds work — or about the lesson you're watching.",
@@ -77,6 +94,19 @@ export const answer = (question: string, ctx: { courseId?: string; lessonId?: st
         links: [{ label: "Lesson resources", to: `/learn/${ctx.courseId}/${ctx.lessonId}` }],
       };
     }
+  }
+
+  // F-015: career questions; after the lesson branch, so "confused about this lesson" still gets lesson help
+  const careerWords =
+    /career|not sure what to (do|become|study)|what should i (do with my life|become|do after)|which (job|field|path) (should|suits|fits)|switch (jobs?|careers?|fields?)|after (graduation|university|varsity)|final year/;
+  if (careerWords.test(q)) {
+    return {
+      text: "Choosing a direction is hard, and you don't have to get it perfect. Take the 2-minute career quiz: it suggests the roadmaps that fit what you enjoy, and why. Each roadmap shows what the job is like, lets you skip what you already know, and gives you a weekly plan.",
+      links: [
+        { label: "Take the career quiz", to: "/paths/find" },
+        { label: "Career roadmaps", to: "/paths" },
+      ],
+    };
   }
 
   if (/promo|coupon|discount|voucher|offer/.test(q)) {

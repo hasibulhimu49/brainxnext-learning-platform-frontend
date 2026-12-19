@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import HeroBand from "@/components/common/HeroBand";
 import Icon from "@/components/common/Icon";
 import { QueryStatus } from "@/components/common/QueryStatus";
+import { CAREER_QUIZ } from "@/constants/career";
 import { usePathSteps } from "@/hooks/usePathSteps";
 import usePageTitle from "@/hooks/usePageTitle";
 import { plural } from "@/lib/utils";
@@ -60,7 +61,22 @@ const Paths = () => {
         </p>
       </HeroBand>
       <section className="bg-page px-4.5 py-14 sm:px-6">
-        <div className="mx-auto max-w-310">
+        <div className="mx-auto flex max-w-310 flex-col gap-8">
+          <div className="card flex flex-col items-start gap-4 p-6 min-[700px]:flex-row min-[700px]:items-center min-[700px]:p-7">
+            <span className="flex h-13 w-13 flex-none items-center justify-center rounded-[16px] bg-chip text-brand">
+              <Icon name="explore" size={27} />
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="font-display text-[18px] font-extrabold text-ink">Not sure which roadmap is right for you?</span>
+              <span className="text-[13.5px] leading-relaxed text-muted">
+                Answer {CAREER_QUIZ.length} quick questions and we&apos;ll suggest the careers that fit what you enjoy, with the reasons.
+              </span>
+            </span>
+            <Link to="/paths/find" className="btn btn-primary rounded-[13px] px-5.5 py-3 text-[14px] whitespace-nowrap min-[700px]:ml-auto">
+              Take the 2-minute quiz
+              <Icon name="arrow_forward" size={17} />
+            </Link>
+          </div>
           <QueryStatus query={paths}>
             {(list) => (
               <div className="grid grid-cols-1 gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">

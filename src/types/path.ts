@@ -53,8 +53,47 @@ export interface LearningPath {
   status: RoadmapStatus;
   nodes: RoadmapNode[];
   edges: RoadmapEdge[];
+  /** what the job is like and which quiz answers it matches (F-014); null when the admin hasn't filled it in */
+  career: CareerProfile | null;
   /** ISO timestamp */
   updatedAt: string;
+}
+
+/* ---------------- career information (F-014, provisional) ---------------- */
+
+/** What the career quiz matches answers and roadmaps on. */
+export type CareerTrait = "logic" | "build" | "visual" | "data" | "people" | "research";
+export type CareerDemand = "high" | "growing" | "steady";
+export type WorkMode = "office" | "remote" | "freelance";
+
+/** A whole-number range; salaries are in ৳ per month, job-ready time in months. */
+export interface NumberRange {
+  min: number;
+  max: number;
+}
+
+export interface CareerProfile {
+  /** what the work is like day to day */
+  dayToDay: string;
+  demand: CareerDemand | null;
+  workModes: WorkMode[];
+  jobReadyMonths: NumberRange | null;
+  /** ৳ per month; each level is optional, and shown only together with `salarySource` */
+  salary: { fresher: NumberRange | null; mid: NumberRange | null; senior: NumberRange | null };
+  /** where the salary figures come from */
+  salarySource: string;
+  /** up to 3; a roadmap without traits is never suggested by the quiz */
+  traits: CareerTrait[];
+  /** practice questions for this job (F-015), in order */
+  interview: InterviewQuestion[];
+}
+
+/** One interview practice question and what a good answer covers (F-015). */
+export interface InterviewQuestion {
+  id: string;
+  question: string;
+  /** 1–5 key points a good answer mentions */
+  points: string[];
 }
 
 /** GET|PUT /me/paths/:id/progress — nodes the learner marked complete */
