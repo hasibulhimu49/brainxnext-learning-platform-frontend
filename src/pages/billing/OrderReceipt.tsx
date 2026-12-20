@@ -36,7 +36,7 @@ const ReceiptView = ({ order }: { order: OrderRecord }) => {
         ? { to: "/dashboard/courses", icon: "school", label: "Go to my courses" }
         : order.kind === "plan"
           ? { to: "/courses", icon: "search", label: "Explore all courses" }
-          : { to: "/notes", icon: "menu_book", label: "Back to handbooks" };
+          : { to: "/notes", icon: "menu_book", label: "Back to notes" };
 
   return (
     <div className="flex w-full max-w-140 flex-col gap-5.5">

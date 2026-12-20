@@ -275,7 +275,7 @@ const Home = () => {
           <div className="flex flex-col gap-5">
             <div className="eyebrow-dark px-4! text-xs! font-extrabold! tracking-widest! text-[#CFE0F2]!">
               <Icon name="description" size={16} className="text-gold" />
-              FREE HANDBOOKS
+              FREE NOTES
             </div>
             <h2 className="m-0 font-display text-[clamp(30px,4vw,46px)] leading-[1.1] font-extrabold tracking-[-0.02em]">
               Notes worth
@@ -286,7 +286,7 @@ const Home = () => {
               Condensed revision notes and cheat sheets for the tools our courses teach — free to download, even without an account.
             </p>
             <Link to="/notes" className="btn btn-gold w-max px-6.5 py-3.5 text-[15px]">
-              Browse all handbooks
+              Browse all notes
               <Icon name="arrow_forward" size={18} />
             </Link>
           </div>
@@ -302,7 +302,7 @@ const Home = () => {
                     <span className="flex h-10.5 w-10.5 items-center justify-center rounded-xl" style={{ background: n.grad }}>
                       <img src={`/logos/${n.logo}.svg`} alt="" width={21} height={21} loading="lazy" />
                     </span>
-                    <span className="font-display text-[15.5px] leading-tight font-bold">{n.name} Handbook</span>
+                    <span className="font-display text-[15.5px] leading-tight font-bold">{n.name} Notes</span>
                     <span className="flex items-center justify-between text-xs font-bold text-[#A9BFD8]">
                       <span>{n.meta}</span>
                       <span className="inline-flex items-center gap-1.25 text-[#8FD8E8]">

@@ -8,7 +8,7 @@ import usePageTitle from "@/hooks/usePageTitle";
 import { useHandbooks } from "@/queries/courses";
 
 const Notes = () => {
-  usePageTitle("Free handbooks");
+  usePageTitle("Free notes");
   const handbooks = useHandbooks();
   return (
     <>
@@ -23,7 +23,7 @@ const Notes = () => {
           FREE FOR EVERYONE — NO ACCOUNT NEEDED
         </div>
         <h1 className="m-0 font-display text-[clamp(34px,4.6vw,56px)] leading-[1.06] font-extrabold tracking-[-0.02em]">
-          Free <span className="text-grad-hero">handbooks</span>
+          Free <span className="text-grad-hero">notes</span>
         </h1>
         <p className="m-0 max-w-140 text-[16.5px] leading-relaxed font-semibold text-[#C3D8EF]">
           Condensed revision notes and cheat sheets for the tools our courses teach — written by our mentors, updated with every cohort.
@@ -43,7 +43,7 @@ const Notes = () => {
                     >
                       <img src={`/logos/${b.logo}.svg`} alt={`${b.name} logo`} width={48} height={48} loading="lazy" />
                     </span>
-                    <div className="font-display text-lg font-bold tracking-[-0.01em] text-ink">{b.name} Handbook</div>
+                    <div className="font-display text-lg font-bold tracking-[-0.01em] text-ink">{b.name} Notes</div>
                     <div className="text-[13px] font-semibold text-muted">{b.meta}</div>
                     <Link to={`/support?handbook=${handbookSlug(b.name)}`} className="btn btn-primary mt-4 w-full px-4.5 py-3.25">
                       <Icon name="download" size={18} />
@@ -57,10 +57,10 @@ const Notes = () => {
 
           <div className="mt-12 flex flex-col items-center gap-3.5 text-center">
             <p className="m-0 max-w-[52ch] text-[14.5px] font-semibold text-muted">
-              Want a handbook we haven&apos;t written yet? Tell us and we&apos;ll put it on the roadmap.
+              Want notes on a topic we haven&apos;t covered yet? Tell us and we&apos;ll put it on the roadmap.
             </p>
             <Link to="/contact" className="btn btn-outline px-6.5 py-3.25">
-              Request a handbook
+              Request notes
               <Icon name="arrow_forward" size={17} />
             </Link>
           </div>

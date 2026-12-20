@@ -118,7 +118,7 @@ test.describe("learner money and achievements", () => {
     await page.getByRole("button", { name: "Support with ৳99" }).click();
     await expect(page).toHaveURL(/\/thank-you\?amount=99&handbook=python$/);
     const download = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Download the Python handbook" }).click();
-    expect((await download).suggestedFilename()).toBe("brainxnext-python-handbook.pdf");
+    await page.getByRole("link", { name: "Download the Python notes" }).click();
+    expect((await download).suggestedFilename()).toBe("brainxnext-python-notes.pdf");
   });
 });

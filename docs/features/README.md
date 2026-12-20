@@ -44,3 +44,5 @@ docs/features/F-011-voucher-coupon/
 | [F-013](F-013-video-upload/feature.md) | Admin "Upload video" button: direct upload to Mux, reference saved in the video field | Done — 2026-12-08 |
 | [F-014](F-014-career-compass/feature.md) | Career Compass: roadmap-finder quiz, career info on roadmaps, admin career fields | Done (phase 1) — 2026-12-19 |
 | [F-015](F-015-career-compass-2/feature.md) | Career Compass 2–3: skill check, goal and weekly plan, interview practice, Next AI career replies, Home and dashboard entry points | Done — 2026-12-19 |
+| [F-016](F-016-career-compass-3/feature.md) | Career Compass 3: compare careers, common questions and projects to build on roadmaps | Done — 2026-12-20 |
+| [F-017](F-017-notes-naming/feature.md) | "Notes" instead of "Handbook" in all visible text | Done — 2026-12-20 |

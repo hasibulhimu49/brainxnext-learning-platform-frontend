@@ -36,6 +36,17 @@ export const CAREER_LIMITS = {
   question: 200,
   points: 5,
   point: 160,
+  faqs: 8,
+  faqQuestion: 160,
+  faqAnswer: 600,
+  projects: 6,
+  projectTitle: 80,
+  projectSummary: 300,
+  skills: 5,
+  skill: 40,
+  /** roadmaps on the compare page (F-016) */
+  compareMin: 2,
+  compareMax: 3,
 } as const;
 
 /* ---------------- the quiz ---------------- */

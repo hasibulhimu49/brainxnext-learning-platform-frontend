@@ -14,7 +14,7 @@ import { useSessionUser } from "@/stores/authStore";
 const FAQS = [
   {
     q: "Is the free tier really free?",
-    a: "Yes — every free course is complete, with every lesson, exercise file and handbook open. Career roadmaps are open to everyone too. No card, no trial timer, no paywall mid-module. You only pay for paid courses, mentor review and certificates.",
+    a: "Yes — every free course is complete, with every lesson, exercise file and set of notes open. Career roadmaps are open to everyone too. No card, no trial timer, no paywall mid-module. You only pay for paid courses, mentor review and certificates.",
   },
   {
     q: "What happens if I cancel Pro?",

@@ -113,7 +113,7 @@ export const TERMS: LegalDoc = {
       id: "free-and-pro",
       heading: "Free and Pro accounts",
       paragraphs: [
-        "A free account gives you every free course, all free notes and handbooks, and every career roadmap. A Pro plan unlocks every course, mentor review of your project submissions and certificates. You can also buy a single paid course on its own; it includes that course's certificate and mentor review.",
+        "A free account gives you every free course, all free notes, and every career roadmap. A Pro plan unlocks every course, mentor review of your project submissions and certificates. You can also buy a single paid course on its own; it includes that course's certificate and mentor review.",
       ],
     },
     {
@@ -139,7 +139,7 @@ export const TERMS: LegalDoc = {
       id: "our-content",
       heading: "Our content",
       paragraphs: [
-        "Course videos, notes and handbooks are for your own learning. Please do not resell, re-upload or share paid course material or your account with others. Free notes may be shared with friends as long as you credit BrainXNext.",
+        "Course videos and notes are for your own learning. Please do not resell, re-upload or share paid course material or your account with others. Free notes may be shared with friends as long as you credit BrainXNext.",
       ],
     },
     {

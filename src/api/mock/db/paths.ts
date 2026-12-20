@@ -1,3 +1,4 @@
+import { SEED_FAQS, SEED_PROJECTS } from "./careerContent";
 import { lessonIdsOf } from "./curricula";
 import { createCollection } from "./store";
 import type { RoadmapDraftValues } from "@/schemas/roadmap";
@@ -463,7 +464,7 @@ const SAMPLE_SALARY_SOURCE = "Sample figures for the demo, not real market data"
  * Career information of the seeded roadmaps (F-014). Demand and months to job-ready are editorial
  * estimates to be confirmed; salaries are sample figures (labelled as such) until real ones are provided.
  */
-const SEED_CAREERS: Record<string, Omit<CareerProfile, "interview">> = {
+const SEED_CAREERS: Record<string, Omit<CareerProfile, "interview" | "faqs" | "projects">> = {
   "backend-developer": {
     dayToDay:
       "You build the part of an app that users don't see: APIs, business logic and databases. A typical day mixes writing and reviewing code, fixing bugs, and agreeing with frontend developers on what the API returns.",
@@ -525,7 +526,12 @@ const SEED_CAREERS: Record<string, Omit<CareerProfile, "interview">> = {
 export const SEED_PATHS = (): LearningPath[] =>
   seedRoadmaps().map((p) => {
     const career = SEED_CAREERS[p.id];
-    return { ...p, career: career ? { ...career, interview: SEED_INTERVIEWS[p.id] ?? [] } : null };
+    return {
+      ...p,
+      career: career
+        ? { ...career, interview: SEED_INTERVIEWS[p.id] ?? [], faqs: SEED_FAQS[p.id] ?? [], projects: SEED_PROJECTS[p.id] ?? [] }
+        : null,
+    };
   });
 
 /** v2 (F-015): the seeds gained career info, interview questions and sample salaries; older demo edits start over. */
@@ -540,12 +546,23 @@ type StoredNode = Omit<RoadmapNode, "subtopics"> & {
 
 /**
  * Career info of a stored roadmap. Stored before F-014 (no `career` key): a seeded roadmap gets its seed;
- * stored before F-015 (no `interview`): a seeded roadmap gets its seeded questions. An explicit null stays null.
+ * stored before F-015 (no `interview`) or F-016 (no `faqs` / `projects`): a seeded roadmap gets its seeded lists.
+ * An explicit null stays null, and a list the admin emptied stays empty.
  */
-const normalizeCareer = (id: string, c: (Omit<CareerProfile, "interview"> & { interview?: InterviewQuestion[] }) | null | undefined) => {
+type StoredCareer = Omit<CareerProfile, "interview" | "faqs" | "projects"> &
+  Partial<Pick<CareerProfile, "interview" | "faqs" | "projects">>;
+
+const normalizeCareer = (id: string, c: StoredCareer | null | undefined): CareerProfile | null => {
   const seed = SEED_PATHS().find((p) => p.id === id)?.career ?? null;
   if (c === undefined) return seed;
-  return c ? { ...c, interview: c.interview ?? seed?.interview ?? [] } : null;
+  return c
+    ? {
+        ...c,
+        interview: c.interview ?? seed?.interview ?? [],
+        faqs: c.faqs ?? seed?.faqs ?? [],
+        projects: c.projects ?? seed?.projects ?? [],
+      }
+    : null;
 };
 
 /** Bring stored roadmaps to the current shape: old sub-topic nodes fold into their topic's list, top to bottom. */
@@ -554,7 +571,7 @@ const normalize = (p: LearningPath): LearningPath => {
   const folded = stored.filter((n) => n.kind === "subtopic" && n.parentId).sort((a, b) => a.y - b.y || a.x - b.x);
   return {
     ...p,
-    // stored before F-014 (no career) or F-015 (no interview questions)
+    // stored before F-014 (no career), F-015 (no interview questions) or F-016 (no questions and projects)
     career: normalizeCareer(p.id, (p as Partial<LearningPath>).career),
     nodes: stored
       .filter((n) => n.kind !== "subtopic")
@@ -649,8 +666,8 @@ const slugify = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 48) || "roadmap";
 
-/** Ids that are routes of their own under /paths (F-014: /paths/find). */
-const RESERVED_IDS = new Set(["find"]);
+/** Ids that are routes of their own under /paths (F-014: /paths/find, F-016: /paths/compare). */
+const RESERVED_IDS = new Set(["find", "compare"]);
 
 /** A new roadmap; its id is the slug of its title (made unique, never a reserved one). */
 export const createPath = (draft: RoadmapDraftValues, status: RoadmapStatus): LearningPath => {

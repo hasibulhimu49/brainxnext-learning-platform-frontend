@@ -41,7 +41,7 @@ export const CreateNoteDialog = ({ open, onOpenChange }: DialogProps) => {
       open={open}
       onOpenChange={close}
       title="Create note"
-      description="Add a handbook or study note. Upload the file from its row once it exists."
+      description="Add a set of notes or a study note. Upload the file from its row once it exists."
       submitLabel="Create note"
       pending={create.isPending}
       error={create.error}

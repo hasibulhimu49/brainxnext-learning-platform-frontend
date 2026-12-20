@@ -163,6 +163,7 @@ const RoadmapEditor = ({ initial }: { initial?: AdminPathDetail }) => {
     const career = details.career && {
       ...details.career,
       interview: details.career.interview.map((q) => ({ ...q, points: q.points.map((p) => p.trim()).filter(Boolean) })),
+      projects: details.career.projects.map((x) => ({ ...x, skills: x.skills.map((s) => s.trim()).filter(Boolean) })),
     };
     const values = { ...details, career, outcomes: details.outcomes.map((o) => o.trim()).filter(Boolean), ...api.graph };
     const result = (as === "published" ? roadmapPublishSchema : roadmapDraftSchema).safeParse(values);

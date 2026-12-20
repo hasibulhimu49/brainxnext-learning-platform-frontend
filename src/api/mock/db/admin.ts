@@ -577,7 +577,7 @@ const seedNotes = (): AdminNote[] =>
     const pages = Number(/(\d+) pages/.exec(h.meta)?.[1] ?? 0);
     const [, month = "Jan", year = "2026"] = /updated (\w+) (\d{4})/.exec(h.meta) ?? [];
     const at = new Date(Date.UTC(Number(year), Math.max(0, MONTHS.indexOf(month)), 1, 6)).toISOString();
-    return note(i + 1, "PDF", `${h.name} Handbook`, h.name, pages, at, "published");
+    return note(i + 1, "PDF", `${h.name} Notes`, h.name, pages, at, "published");
   });
 
 export const adminNotes = createCollection<AdminNote>("bxn-mock-admin-notes", seedNotes);

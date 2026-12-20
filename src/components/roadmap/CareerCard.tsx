@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import Icon from "@/components/common/Icon";
 import { DEMAND_LABELS, WORK_MODE_LABELS } from "@/constants/career";
 import { rangeText, salaryRows } from "@/lib/career";
+import { compareLink } from "@/lib/careerCompare";
 import { formatTaka } from "@/lib/utils";
 import type { CareerProfile } from "@/types/path";
 
@@ -18,7 +20,7 @@ const Fact = ({ icon, label, children }: { icon: string; label: string; children
 );
 
 /** "About this career" on a roadmap page (F-014). Every row is hidden when it has no value. */
-const CareerCard = ({ career }: { career: CareerProfile }) => {
+const CareerCard = ({ career, pathId }: { career: CareerProfile; pathId: string }) => {
   const salary = salaryRows(career);
   const months = career.jobReadyMonths;
   return (
@@ -69,9 +71,15 @@ const CareerCard = ({ career }: { career: CareerProfile }) => {
         </div>
       )}
 
-      <p className="m-0 text-xs font-semibold text-soft">
-        Figures are estimates, and every job differs. Use them as a guide, not a promise.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="m-0 text-xs font-semibold text-soft">
+          Figures are estimates, and every job differs. Use them as a guide, not a promise.
+        </p>
+        <Link to={compareLink([pathId])} className="inline-flex items-center gap-1.5 text-[13px] font-extrabold">
+          <Icon name="compare_arrows" size={17} />
+          Compare with another career
+        </Link>
+      </div>
     </section>
   );
 };

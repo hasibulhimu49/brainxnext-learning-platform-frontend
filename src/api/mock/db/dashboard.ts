@@ -124,7 +124,7 @@ export const buildDashboard = (email: string): DashboardData => {
       ...picks.filter((c): c is Course => !!c).map(recommendation),
       {
         to: "/notes",
-        title: "Java Handbook",
+        title: "Java Notes",
         icon: "description",
         grad: "linear-gradient(135deg,#E9A21B,#F2BC4B)",
         sub: "70 pages · Free download",

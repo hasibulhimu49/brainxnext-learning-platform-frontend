@@ -42,7 +42,7 @@ export const HELP_QUESTIONS: HelpQuestion[] = [
   {
     category: "learning",
     q: "Which courses are free?",
-    a: "Every course marked Free is complete — all lessons, exercise files and handbooks — with no trial timer. A free account gets every free course; Pro, or buying a course, unlocks the rest.",
+    a: "Every course marked Free is complete — all lessons, exercise files and notes — with no trial timer. A free account gets every free course; Pro, or buying a course, unlocks the rest.",
   },
   {
     category: "learning",
@@ -56,8 +56,8 @@ export const HELP_QUESTIONS: HelpQuestion[] = [
   },
   {
     category: "learning",
-    q: "Are the handbooks really free?",
-    a: "Yes — every handbook on the Notes page is free and needs no account. You can choose to support the platform before downloading, but it is optional.",
+    q: "Are the notes really free?",
+    a: "Yes — everything on the Notes page is free and needs no account. You can choose to support the platform before downloading, but it is optional.",
   },
   {
     category: "learning",
@@ -73,7 +73,7 @@ export const HELP_QUESTIONS: HelpQuestion[] = [
   {
     category: "payments",
     q: "What do I get with Pro?",
-    a: "Pro unlocks every course on BrainXNext, mentor review of your project submissions and certificates. Free accounts get every free course, the handbooks and career roadmaps — but no mentor review or certificates.",
+    a: "Pro unlocks every course on BrainXNext, mentor review of your project submissions and certificates. Free accounts get every free course, the notes and career roadmaps — but no mentor review or certificates.",
   },
   {
     category: "payments",

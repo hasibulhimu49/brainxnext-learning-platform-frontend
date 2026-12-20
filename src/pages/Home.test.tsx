@@ -16,7 +16,7 @@ describe("<Home />", { timeout: 15000 }, () => {
     renderWithProviders(<Home />, { route: "/" });
     const first = HANDBOOKS[0];
     if (!first) throw new Error("no handbooks in the mock");
-    expect(await screen.findByText(`${first.name} Handbook`, {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByText(`${first.name} Notes`, {}, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it("“Get started” takes the email to sign-up", async () => {

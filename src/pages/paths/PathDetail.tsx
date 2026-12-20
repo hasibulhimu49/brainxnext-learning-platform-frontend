@@ -6,6 +6,8 @@ import HeroBand from "@/components/common/HeroBand";
 import Icon from "@/components/common/Icon";
 import { LoadingState, QueryStatus } from "@/components/common/QueryStatus";
 import CareerCard from "@/components/roadmap/CareerCard";
+import CareerFaqs from "@/components/roadmap/CareerFaqs";
+import CareerProjects from "@/components/roadmap/CareerProjects";
 import GoalCard from "@/components/roadmap/GoalCard";
 import NodeDrawer from "@/components/roadmap/NodeDrawer";
 import RoadmapLegend from "@/components/roadmap/RoadmapLegend";
@@ -110,7 +112,7 @@ const PathView = ({ path }: { path: LearningPath }) => {
           </Link>
         </div>
         <div className="mx-auto mb-10 flex max-w-310 flex-col gap-5">
-          {hasCareerInfo(path.career) && <CareerCard career={path.career} />}
+          {hasCareerInfo(path.career) && <CareerCard career={path.career} pathId={path.id} />}
           <GoalCard path={path} />
         </div>
         <div className="mx-auto grid max-w-310 grid-cols-1 items-start gap-8 min-[1001px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -194,6 +196,13 @@ const PathView = ({ path }: { path: LearningPath }) => {
             </div>
           </aside>
         </div>
+        {/* below the roadmap, so the skill tree stays near the top (F-016) */}
+        {path.career && (path.career.projects.length > 0 || path.career.faqs.length > 0) && (
+          <div className="mx-auto mt-10 flex max-w-310 flex-col gap-5">
+            {path.career.projects.length > 0 && <CareerProjects projects={path.career.projects} />}
+            {path.career.faqs.length > 0 && <CareerFaqs faqs={path.career.faqs} />}
+          </div>
+        )}
       </section>
 
       <NodeDrawer

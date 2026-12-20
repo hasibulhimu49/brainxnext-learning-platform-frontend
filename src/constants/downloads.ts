@@ -5,8 +5,8 @@
  */
 export const PLACEHOLDER_PDF = "/handbooks/sample.pdf";
 
-/** "Java" → "brainxnext-java-handbook.pdf" */
-export const handbookFileName = (name: string) => `brainxnext-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-handbook.pdf`;
+/** "Java" → "brainxnext-java-notes.pdf" */
+export const handbookFileName = (name: string) => `brainxnext-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-notes.pdf`;
 
 /** Handbook slug in URLs (?handbook=java) */
 export const handbookSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");

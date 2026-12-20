@@ -146,3 +146,44 @@ describe("interview questions (F-015)", () => {
     expect(roadmapDraftSchema.safeParse(withQuestions([q("q1"), q("q1")])).success).toBe(false);
   });
 });
+
+describe("common questions and projects (F-016)", () => {
+  const withCareer = (extra: object) =>
+    values([{ id: "a", title: "a", summary: "", courseId: null, lessonId: null, x: 0, y: 0 }], [], {
+      career: { ...emptyCareer(), ...extra },
+    });
+  const faq = (id: string, extra = {}) => ({ id, question: "Q?", answer: "A.", ...extra });
+  const project = (id: string, extra = {}) => ({ id, title: "P", level: "Beginner", summary: "Build it", skills: ["SQL"], ...extra });
+
+  it("drafts may hold unfinished ones; publishing needs both halves", () => {
+    const unfinished = withCareer({
+      faqs: [faq("f1", { question: "", answer: " " })],
+      projects: [project("p1", { title: "", summary: "" })],
+    });
+    expect(roadmapDraftSchema.safeParse(unfinished).success).toBe(true);
+    expect(paths(roadmapPublishSchema.safeParse(unfinished))).toEqual([
+      ["career", "faqs", 0, "question"],
+      ["career", "faqs", 0, "answer"],
+      ["career", "projects", 0, "title"],
+      ["career", "projects", 0, "summary"],
+    ]);
+    expect(roadmapPublishSchema.safeParse(withCareer({ faqs: [faq("f1")], projects: [project("p1")] })).success).toBe(true);
+  });
+
+  it("keeps a career that only has questions or projects", () => {
+    expect(roadmapDraftSchema.parse(withCareer({ faqs: [faq("f1")] })).career?.faqs).toHaveLength(1);
+    expect(roadmapDraftSchema.parse(withCareer({ projects: [project("p1")] })).career?.projects).toHaveLength(1);
+  });
+
+  it("limits the lists and their text, and needs unique ids and a known level", () => {
+    const bad = (extra: object) => roadmapDraftSchema.safeParse(withCareer(extra)).success === false;
+    expect(bad({ faqs: Array.from({ length: 9 }, (_, i) => faq(`f${i}`)) })).toBe(true);
+    expect(bad({ faqs: [faq("f1"), faq("f1")] })).toBe(true);
+    expect(bad({ faqs: [faq("f1", { answer: "x".repeat(601) })] })).toBe(true);
+    expect(bad({ projects: Array.from({ length: 7 }, (_, i) => project(`p${i}`)) })).toBe(true);
+    expect(bad({ projects: [project("p1"), project("p1")] })).toBe(true);
+    expect(bad({ projects: [project("p1", { level: "Expert" })] })).toBe(true);
+    expect(bad({ projects: [project("p1", { skills: ["1", "2", "3", "4", "5", "6"] })] })).toBe(true);
+    expect(bad({ projects: [project("p1", { skills: ["x".repeat(41)] })] })).toBe(true);
+  });
+});

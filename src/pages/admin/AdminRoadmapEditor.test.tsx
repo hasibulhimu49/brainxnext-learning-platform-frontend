@@ -177,4 +177,46 @@ describe("<AdminRoadmapEditor /> (F-012)", () => {
     // blank lines between key points are dropped
     expect((await adminService.path("data-analyst")).draft.career?.interview[4]?.points).toEqual(["Data lives in databases", "It scales"]);
   }, 20_000);
+
+  it("manages common questions and projects: add, check, reorder, delete (F-016)", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AdminRoadmapEditor />, { route: "/admin/roadmaps/data-analyst/edit", path: "/admin/roadmaps/:pathId/edit" });
+    expect(await screen.findByLabelText("Common question 1")).toHaveValue("Do I need a statistics or CSE degree to become a data analyst?");
+    expect(screen.getByLabelText("Project 1")).toHaveValue("Explore a public dataset");
+
+    await user.click(screen.getByRole("button", { name: "Add common question" }));
+    await waitFor(() => expect(screen.getByLabelText("Common question 6")).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "Add project" }));
+    await waitFor(() => expect(screen.getByLabelText("Project 4")).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("Write the answer")).toBeInTheDocument();
+    expect(screen.getByText("Give the project a title")).toBeInTheDocument();
+    expect(screen.getByText("Describe what to build")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Common question 6"), { target: { value: "Is Excel enough?" } });
+    fireEvent.change(screen.getByLabelText("Answer 6"), { target: { value: "To start, yes. Add SQL next." } });
+    fireEvent.change(screen.getByLabelText("Project 4"), { target: { value: "Survey analysis" } });
+    fireEvent.change(screen.getByLabelText("What to build (project 4)"), { target: { value: "Run a survey and report on it." } });
+    await user.selectOptions(screen.getByLabelText("Level (project 4)"), "Intermediate");
+    // a skill that is too long is named, not silently refused
+    const skills = screen.getByLabelText(/Skills it practises .* project 4\)/);
+    fireEvent.change(skills, { target: { value: "x".repeat(45) } });
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("Keep each skill under 40 characters")).toBeInTheDocument();
+    fireEvent.change(skills, { target: { value: "Surveys\n\nCharts" } });
+
+    await user.click(screen.getByRole("button", { name: "Move common question 6 up" }));
+    await user.click(screen.getByRole("button", { name: "Delete common question 1" }));
+    await user.click(screen.getByRole("button", { name: "Delete project 1" }));
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await expect
+      .poll(async () => (await adminService.path("data-analyst")).draft.career?.faqs.map((f) => f.question).slice(-2))
+      .toEqual(["Is Excel enough?", "Will AI tools replace data analysts?"]);
+    const saved = (await adminService.path("data-analyst")).draft.career;
+    expect(saved?.faqs).toHaveLength(5);
+    expect(saved?.projects.map((x) => x.title)).toEqual(["Sales dashboard", "A/B test report", "Survey analysis"]);
+    // blank lines between skills are dropped
+    expect(saved?.projects[2]).toMatchObject({ level: "Intermediate", skills: ["Surveys", "Charts"] });
+  }, 20_000);
 });

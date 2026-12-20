@@ -82,7 +82,7 @@ const NotesSection = () => {
                       </HeaderButton>
                     }
                   >
-                    Handbooks and study notes you create appear here.
+                    Notes you create appear here.
                   </EmptyState>
                 ) : (
                   visible.length === 0 && <NoMatches />

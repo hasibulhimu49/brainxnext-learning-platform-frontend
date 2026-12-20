@@ -99,6 +99,32 @@ describe("admin roadmaps API (F-012)", () => {
       await expect(pathService.detail("product-designer")).resolves.toMatchObject({ career: null });
     });
 
+    it("fills in seeded questions and projects for roadmaps stored before F-016; emptied lists stay empty", async () => {
+      roadmaps.update(
+        (p) => p.id === "data-analyst",
+        (p) => ({ ...p, career: p.career && ({ ...p.career, faqs: undefined, projects: undefined } as unknown as typeof p.career) })
+      );
+      roadmaps.update(
+        (p) => p.id === "ai-engineer",
+        (p) => ({ ...p, career: p.career && { ...p.career, faqs: [], projects: [] } })
+      );
+      const analyst = (await pathService.detail("data-analyst")).career;
+      expect(analyst?.faqs.length).toBeGreaterThanOrEqual(4);
+      expect(analyst?.projects.map((x) => x.level)).toEqual(["Beginner", "Intermediate", "Advanced"]);
+      await expect(pathService.detail("ai-engineer")).resolves.toMatchObject({ career: { faqs: [], projects: [] } });
+    });
+
+    it("never gives a roadmap the id of /paths/compare, and stores questions and projects (F-016)", async () => {
+      const career = {
+        ...emptyCareer(),
+        faqs: [{ id: "f1", question: "Is it hard?", answer: "It takes practice." }],
+        projects: [{ id: "p1", title: "Deploy a site", level: "Beginner" as const, summary: "Put a page online.", skills: ["DNS"] }],
+      };
+      const { id } = await adminService.createPath(draft({ title: "Compare", career }), "published");
+      expect(id).toBe("compare-2");
+      await expect(pathService.detail(id)).resolves.toMatchObject({ career: { faqs: career.faqs, projects: career.projects } });
+    });
+
     it("saves an untitled draft but won't publish it", async () => {
       const { id } = await adminService.createPath(draft({ title: "", nodes: [topic("a", { title: "" })], edges: [] }), "draft");
       await expect(adminService.updatePath(id, { status: "published" })).rejects.toMatchObject({ code: API_ERROR_CODES.validation });

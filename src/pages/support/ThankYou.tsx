@@ -30,22 +30,22 @@ const ThankYou = () => {
         <h1 className="m-0 font-display text-[26px] font-extrabold tracking-[-0.02em] text-ink max-[560px]:text-2xl">Thank you so much!</h1>
         <p className="m-0 max-w-[44ch] text-[15px] leading-[1.65] font-medium text-muted">
           Your {formatTaka(amount)} contribution keeps free education free.
-          {handbook ? ` Your ${handbook} handbook is ready to download.` : " Head back to the handbooks to pick the one you want."}
+          {handbook ? ` Your ${handbook} notes are ready to download.` : " Head back to the notes to pick the one you want."}
         </p>
         {handbook ? (
           <HandbookDownload name={handbook} className={primaryCls}>
             <Icon name="download" size={18} />
-            Download the {handbook} handbook
+            Download the {handbook} notes
           </HandbookDownload>
         ) : (
           <Link to="/notes" className={primaryCls}>
             <Icon name="menu_book" size={18} />
-            Back to handbooks
+            Back to notes
           </Link>
         )}
         {handbook && (
           <Link to="/notes" className="text-[13px] font-bold text-soft hover:text-muted">
-            Back to handbooks
+            Back to notes
           </Link>
         )}
         <div className="flex flex-col items-center gap-2 border-t border-line pt-4.5">

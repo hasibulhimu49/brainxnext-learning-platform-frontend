@@ -72,10 +72,16 @@ const Paths = () => {
                 Answer {CAREER_QUIZ.length} quick questions and we&apos;ll suggest the careers that fit what you enjoy, with the reasons.
               </span>
             </span>
-            <Link to="/paths/find" className="btn btn-primary rounded-[13px] px-5.5 py-3 text-[14px] whitespace-nowrap min-[700px]:ml-auto">
-              Take the 2-minute quiz
-              <Icon name="arrow_forward" size={17} />
-            </Link>
+            <span className="flex flex-wrap items-center gap-2.5 min-[700px]:ml-auto min-[700px]:flex-nowrap">
+              <Link to="/paths/find" className="btn btn-primary rounded-[13px] px-5.5 py-3 text-[14px] whitespace-nowrap">
+                Take the 2-minute quiz
+                <Icon name="arrow_forward" size={17} />
+              </Link>
+              <Link to="/paths/compare" className="btn btn-outline rounded-[13px] px-5 py-3 text-[14px] whitespace-nowrap">
+                <Icon name="compare_arrows" size={17} />
+                Compare careers
+              </Link>
+            </span>
           </div>
           <QueryStatus query={paths}>
             {(list) => (

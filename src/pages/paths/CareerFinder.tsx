@@ -8,6 +8,7 @@ import CareerQuestion from "@/components/roadmap/CareerQuestion";
 import { Button } from "@/components/ui/button";
 import { CAREER_QUIZ } from "@/constants/career";
 import usePageTitle from "@/hooks/usePageTitle";
+import { compareLink } from "@/lib/careerCompare";
 import { formatAnswers, hoursPerWeek, matchCareers, parseAnswers } from "@/lib/careerMatch";
 import { usePaths } from "@/queries/paths";
 import { useCareerStore } from "@/stores/careerStore";
@@ -62,10 +63,18 @@ const Result = ({ paths, answers, onRetake }: { paths: LearningPath[]; answers: 
         </div>
       )}
 
-      <Link to="/paths" className="btn btn-outline w-max rounded-xl px-5 py-3 text-[13.5px]">
-        <Icon name="route" size={17} />
-        Browse all roadmaps
-      </Link>
+      <div className="flex flex-wrap gap-2.5">
+        {matches.length >= 2 && (
+          <Link to={compareLink(matches.map((m) => m.path.id))} className="btn btn-outline w-max rounded-xl px-5 py-3 text-[13.5px]">
+            <Icon name="compare_arrows" size={17} />
+            Compare these
+          </Link>
+        )}
+        <Link to="/paths" className="btn btn-outline w-max rounded-xl px-5 py-3 text-[13.5px]">
+          <Icon name="route" size={17} />
+          Browse all roadmaps
+        </Link>
+      </div>
 
       <div className="flex items-start gap-3 rounded-[18px] border border-line bg-surface2 px-5 py-4">
         <Icon name="volunteer_activism" size={20} className="mt-px flex-none text-brand" />

@@ -11,7 +11,7 @@ import { formatTaka } from "@/lib/utils";
 import { useCancelSubscription, useChangeCycle, useResumeSubscription } from "@/queries/account";
 import type { Subscription } from "@/types/account";
 
-const FREE_FEATURES = ["12 complete courses", "All notes & handbooks", "Community Q&A", "Progress tracking"];
+const FREE_FEATURES = ["12 complete courses", "All free notes", "Community Q&A", "Progress tracking"];
 
 const box = "rounded-[18px] border border-[#CFE0F4] bg-[#F7FBFF] p-5.5 dark:border-line dark:bg-surface2";
 

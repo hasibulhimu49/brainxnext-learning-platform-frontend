@@ -5,7 +5,7 @@ import AuthLayout from "@/layouts/AuthLayout";
 import usePageTitle from "@/hooks/usePageTitle";
 
 const QUICK_LINKS = [
-  { to: "/notes", icon: "description", grad: "linear-gradient(135deg,#E9A21B,#F2BC4B)", title: "Free notes", sub: "Handbooks & sheets" },
+  { to: "/notes", icon: "description", grad: "linear-gradient(135deg,#E9A21B,#F2BC4B)", title: "Free notes", sub: "Notes & sheets" },
   {
     to: "/dashboard",
     icon: "space_dashboard",

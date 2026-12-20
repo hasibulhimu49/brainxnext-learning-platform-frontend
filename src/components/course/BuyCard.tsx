@@ -127,7 +127,7 @@ const BuyCard = ({ course, enrolled, includedInPro = false, pending, error, onPr
           )}
           <Link to={handbookPath(course)} className="btn btn-outline rounded-[13px] bg-transparent! px-4.5 py-3.25">
             <Icon name="download" size={17} />
-            Download the handbook
+            Download the notes
           </Link>
           <ul className="m-0 flex list-none flex-col gap-2.5 border-t border-line p-0 pt-4 text-[13.5px] font-semibold text-muted">
             {INCLUDES.map((i) => (

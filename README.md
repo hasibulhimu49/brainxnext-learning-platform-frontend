@@ -9,7 +9,7 @@ The web frontend of BrainXNext, an online learning platform for learners in Bang
 - **Catalog and course pages:** search and filters, curriculum, reviews, free preview lessons open to guests
 - **Learning:** video player with progress, module quizzes, project submission with mentor review, certificates with public verification (`/verify/:id`)
 - **Career roadmaps:** guided course sequences (`/paths`)
-- **Payments:** single-course, cart and Pro plan checkout (card, bKash, Nagad), promo codes, receipts, billing history, refund requests, donations for handbooks
+- **Payments:** single-course, cart and Pro plan checkout (card, bKash, Nagad), promo codes, receipts, billing history, refund requests, donations for the free notes
 - **Wishlist and cart** (stored in the browser)
 - **Learner dashboard:** continue learning, my courses, my reviews, notifications
 - **Next AI:** a chat assistant (demo answers from site content)

@@ -21,7 +21,7 @@ export const PRO_FEATURES = [
 ] as const;
 
 /** What a free account gets. Career roadmaps and handbooks are open to everyone, so they are not a Pro perk. */
-export const FREE_FEATURES = ["All free courses, every lesson", "All handbooks & notes", "Career roadmaps", "Progress tracking"] as const;
+export const FREE_FEATURES = ["All free courses, every lesson", "All free notes", "Career roadmaps", "Progress tracking"] as const;
 
 /** What the free tier does not include (greyed out on Pricing). */
 export const FREE_EXCLUDED = ["Mentor review", "Certificates"] as const;

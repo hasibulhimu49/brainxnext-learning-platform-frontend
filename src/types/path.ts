@@ -86,6 +86,28 @@ export interface CareerProfile {
   traits: CareerTrait[];
   /** practice questions for this job (F-015), in order */
   interview: InterviewQuestion[];
+  /** the worries people have about this career, answered (F-016), in order */
+  faqs: CareerFaq[];
+  /** things to build for a portfolio (F-016) */
+  projects: CareerProject[];
+}
+
+/** One common question about a career and its answer (F-016). */
+export interface CareerFaq {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+/** A project idea for the portfolio (F-016). Nothing is submitted or graded. */
+export interface CareerProject {
+  id: string;
+  title: string;
+  level: RoadmapLevel;
+  /** what to build, in a few lines */
+  summary: string;
+  /** up to 5 skills it practises */
+  skills: string[];
 }
 
 /** One interview practice question and what a good answer covers (F-015). */

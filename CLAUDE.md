@@ -121,7 +121,7 @@ src/
   types/        domain types (API contracts)
   constants/    UI copy/config that is not server data
   hooks/        shared hooks (useCart, useWalletCheckout, usePathSteps, useRoadmap, useCareerPlan, usePageTitle, useTheme)
-  lib/          pure helpers (utils, dates, billing, lessons, csv, admin, image, studentId, roadmap, career, careerMatch, careerPlan, video, queryClient)
+  lib/          pure helpers (utils, dates, billing, lessons, csv, admin, image, studentId, roadmap, career, careerMatch, careerPlan, careerCompare, video, queryClient)
   components/
     ui/         shadcn primitives
     common/     app-wide pieces (Navbar, Footer, Icon, QueryStatus, FormFeedback, …)

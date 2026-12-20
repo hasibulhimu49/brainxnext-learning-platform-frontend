@@ -29,6 +29,22 @@ const interviewQuestionSchema = z.object({
     .max(CAREER_LIMITS.points, `Up to ${CAREER_LIMITS.points} key points`),
 });
 
+const faqSchema = z.object({
+  id: z.string().min(1).max(80),
+  question: z.string().trim().max(CAREER_LIMITS.faqQuestion, `Keep the question under ${CAREER_LIMITS.faqQuestion} characters`),
+  answer: z.string().trim().max(CAREER_LIMITS.faqAnswer, `Keep the answer under ${CAREER_LIMITS.faqAnswer} characters`),
+});
+
+const projectSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().trim().max(CAREER_LIMITS.projectTitle, `Keep the title under ${CAREER_LIMITS.projectTitle} characters`),
+  level: z.enum(ROADMAP_LEVELS),
+  summary: z.string().trim().max(CAREER_LIMITS.projectSummary, `Keep the description under ${CAREER_LIMITS.projectSummary} characters`),
+  skills: z
+    .array(z.string().trim().max(CAREER_LIMITS.skill, `Keep each skill under ${CAREER_LIMITS.skill} characters`))
+    .max(CAREER_LIMITS.skills, `Up to ${CAREER_LIMITS.skills} skills`),
+});
+
 export const careerSchema = z.object({
   dayToDay: z.string().trim().max(CAREER_LIMITS.dayToDay, "Keep this under 600 characters"),
   demand: z.enum(CAREER_DEMANDS).nullable(),
@@ -49,6 +65,16 @@ export const careerSchema = z.object({
     .array(interviewQuestionSchema)
     .max(CAREER_LIMITS.questions, `Up to ${CAREER_LIMITS.questions} questions`)
     .refine((qs) => noRepeats(qs.map((q) => q.id)), "Two questions share an id"),
+  /** F-016 */
+  faqs: z
+    .array(faqSchema)
+    .max(CAREER_LIMITS.faqs, `Up to ${CAREER_LIMITS.faqs} questions`)
+    .refine((qs) => noRepeats(qs.map((q) => q.id)), "Two questions share an id"),
+  /** F-016 */
+  projects: z
+    .array(projectSchema)
+    .max(CAREER_LIMITS.projects, `Up to ${CAREER_LIMITS.projects} projects`)
+    .refine((ps) => noRepeats(ps.map((x) => x.id)), "Two projects share an id"),
 });
 
 export type CareerValues = z.infer<typeof careerSchema>;
@@ -62,6 +88,8 @@ export const emptyCareer = (): CareerValues => ({
   salarySource: "",
   traits: [],
   interview: [],
+  faqs: [],
+  projects: [],
 });
 
 const hasSalary = (c: CareerValues) => !!(c.salary.fresher ?? c.salary.mid ?? c.salary.senior);
@@ -75,7 +103,9 @@ export const isBlankCareer = (c: CareerValues) =>
   !hasSalary(c) &&
   !c.salarySource &&
   !c.traits.length &&
-  !c.interview.length;
+  !c.interview.length &&
+  !c.faqs.length &&
+  !c.projects.length;
 
 /** The roadmap's own fields (the form in the editor). */
 export const roadmapDetailsSchema = z.object({
@@ -189,6 +219,17 @@ export const roadmapPublishSchema = graphShape.superRefine((v, ctx) => {
     const at = ["career", "interview", i];
     if (!q.question) ctx.addIssue({ code: "custom", message: "Write the question", path: [...at, "question"] });
     if (!q.points.some(Boolean)) ctx.addIssue({ code: "custom", message: "Add at least one key point", path: [...at, "points"] });
+  });
+  // a common question needs both halves; a project needs a title and what to build
+  v.career?.faqs.forEach((q, i) => {
+    const at = ["career", "faqs", i];
+    if (!q.question) ctx.addIssue({ code: "custom", message: "Write the question", path: [...at, "question"] });
+    if (!q.answer) ctx.addIssue({ code: "custom", message: "Write the answer", path: [...at, "answer"] });
+  });
+  v.career?.projects.forEach((x, i) => {
+    const at = ["career", "projects", i];
+    if (!x.title) ctx.addIssue({ code: "custom", message: "Give the project a title", path: [...at, "title"] });
+    if (!x.summary) ctx.addIssue({ code: "custom", message: "Describe what to build", path: [...at, "summary"] });
   });
   v.nodes.forEach((n, i) => {
     if (!n.title) ctx.addIssue({ code: "custom", message: "Give this topic a title", path: ["nodes", i, "title"] });

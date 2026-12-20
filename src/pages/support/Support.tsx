@@ -68,7 +68,7 @@ const Support = () => {
               </HandbookDownload>
             ) : (
               <Link to="/notes" className={skipCls}>
-                No thanks, back to handbooks
+                No thanks, back to notes
               </Link>
             )}
           </>

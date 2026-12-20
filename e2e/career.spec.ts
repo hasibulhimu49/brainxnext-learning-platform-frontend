@@ -80,3 +80,37 @@ test("make a roadmap the goal, skip what you know, and follow the weekly plan", 
   await page.getByRole("button", { name: /Show key points/ }).click();
   await expect(page.getByRole("region", { name: "Key points" })).toBeVisible();
 });
+
+/** F-016 — stuck between careers: compare the quiz matches, then read the common questions and projects. */
+test("compare the quiz matches, then read a roadmap's common questions and projects", async ({ page }) => {
+  await page.goto("/paths/find?a=1.1.0.0.0.0.1.1");
+  await page.getByRole("link", { name: /Compare these/ }).click();
+  await expect(page).toHaveURL(/\/paths\/compare\?ids=backend-developer\./);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Compare careers/);
+
+  const table = page.getByRole("table");
+  await expect(table.getByRole("columnheader").first()).toContainText("Backend Developer");
+  await expect(table.getByRole("row", { name: /^Demand/ })).toContainText("High demand");
+  // the page never scrolls sideways; on a phone the table scrolls inside its own box
+  expect(await page.locator("html").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  // the comparison is in the URL: a reload keeps it, and removing a career updates it
+  await page.reload();
+  await expect(table.getByRole("columnheader").first()).toContainText("Backend Developer");
+  const columns = await table.getByRole("columnheader").count();
+  await page
+    .getByRole("button", { name: /^Remove / })
+    .last()
+    .click();
+  await expect(table.getByRole("columnheader")).toHaveCount(columns - 1);
+
+  await table
+    .getByRole("link", { name: /Open roadmap/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/paths\/backend-developer$/);
+  const faqs = page.getByRole("region", { name: "Common questions" });
+  await faqs.getByText("Do I need a CSE degree to become a backend developer?").click();
+  await expect(faqs.getByText(/Projects you can show and talk through/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Projects to build" }).getByRole("heading", { name: "To-do list API" })).toBeVisible();
+});
