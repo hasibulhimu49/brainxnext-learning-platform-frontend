@@ -133,4 +133,4 @@ Copyright © 2026 Mohammad Hasibul Hasan. All rights reserved.
 
 **Mohammad Hasibul Hasan**
 
-Backend Developer | Java | Spring Boot | React | PostgreSQL
+Backend Developer | Java | Spring Boot | Spring Security | React | PostgreSQL
